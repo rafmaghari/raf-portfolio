@@ -18,6 +18,11 @@ test('OpenNext targets the existing Worker and binds its self-reference to that 
   assert.equal(services?.find(({ binding }) => binding === 'WORKER_SELF_REFERENCE')?.service, name);
 });
 
+test('Workers Builds previews expose the OpenNext IMAGES binding', () => {
+  const { previews } = readWranglerConfig();
+  assert.equal(previews?.images?.binding, 'IMAGES');
+});
+
 test('Wrangler routes both portfolio hostnames to the Worker as custom domains', () => {
   const { routes } = readWranglerConfig();
   const customDomains = routes?.filter(({ custom_domain }) => custom_domain === true)

@@ -17,6 +17,11 @@
   "images": {
     "binding": "IMAGES"
   },
+  "previews": {
+    "images": {
+      "binding": "IMAGES"
+    }
+  },
   "routes": [
     { "pattern": "rafmaghari.com", "custom_domain": true },
     { "pattern": "www.rafmaghari.com", "custom_domain": true }
