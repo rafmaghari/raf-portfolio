@@ -18,6 +18,13 @@ test('OpenNext targets the existing Worker and binds its self-reference to that 
   assert.equal(services?.find(({ binding }) => binding === 'WORKER_SELF_REFERENCE')?.service, name);
 });
 
+test('Workers Builds runs OpenNext in the build phase and does not rebuild at deploy time', () => {
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(scripts.build, 'opennextjs-cloudflare build');
+  assert.equal(scripts['build:next'], 'next build');
+  assert.equal(scripts.deploy, 'opennextjs-cloudflare deploy');
+});
+
 test('Workers Builds previews expose the OpenNext IMAGES binding', () => {
   const { previews } = readWranglerConfig();
   assert.equal(previews?.images?.binding, 'IMAGES');
