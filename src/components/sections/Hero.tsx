@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import { useDoomsdayPlayback } from "@/components/doomsday-playback";
 import Battlefield from "@/components/doomsday/Battlefield";
 import ProfileControls from "@/components/ProfileControls";
@@ -12,7 +11,6 @@ const ProfilePortrait = dynamic(() => import("@/components/ProfilePortrait"), { 
 const glassesNames = ["Real glasses", "Sunglasses", "Round retro glasses", "Pixel glasses"];
 
 export default function Hero() {
-  const { setTheme } = useTheme();
   const playDoomsday = useDoomsdayPlayback();
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [glasses, setGlasses] = useState(0);
@@ -31,10 +29,7 @@ export default function Hero() {
         className="doom-entry"
         aria-labelledby="doom-entry-title doom-entry-action"
         aria-describedby="doom-entry-status"
-        onClick={event => {
-          setTheme("doom");
-          playDoomsday(event.currentTarget);
-        }}
+        onClick={event => playDoomsday(event.currentTarget)}
       >
         <span className="doom-entry-mask" aria-hidden="true" />
         <span id="doom-entry-title" className="doom-entry-title">Doomsday</span>

@@ -1,4 +1,6 @@
 /* Opening composition and portrait silhouette from the portfolio before Doomsday. */
+.doom-page { display: contents; }
+body:has(.doomsday-player[open]) .doom-page { visibility: hidden; }
 .doom-legacy-sun, .doom-legacy-stage, .doom-intro-skip { display: none; }
 [data-doom-opening] .profile-hero { background: #eee9df; color: #171717; }
 .dark[data-doom-opening] .profile-hero { background: #18181b; color: #fafaf9; }
@@ -37,6 +39,49 @@
   font-size: 13px; font-weight: 700;
 }
 .doom-intro-skip:focus-visible, .doom-sound:focus-visible { outline: 2px solid #45df8c; outline-offset: 3px; }
+.doom-sound {
+  position: fixed; z-index: 70; top: 78px; left: max(18px, env(safe-area-inset-left));
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border: 1px solid #74867b; border-radius: 8px; background: #121a16; color: #f0fbf3;
+  font-size: 13px; font-weight: 700;
+}
+.doom-sound svg { width: 17px; height: 17px; }
+.doomsday-player .doom-sound { position: absolute; top: 10px; left: 12px; }
+[data-doom-intro="taking"] { overflow: clip; }
+.doom-takeover {
+  position: fixed; inset: 0; z-index: 69; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 51% 46%, #1b5942b3, #07120fcf 66%, #050c0a);
+  animation: doom-takeover-scrim 3.6s both;
+}
+.doom-takeover-landscape {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse, transparent 39%, #040c0ac9 100%),
+    url('/doomsday/battlefield-ground.svg') center bottom / max(100%, 720px) 48% no-repeat,
+    url('/doomsday/battlefield-ridges.svg') center / max(100%, 700px) 100% no-repeat,
+    url('/doomsday/battlefield-sky.svg') center / max(100%, 700px) 100% no-repeat;
+  animation: doom-takeover-depth 3.6s both;
+}
+.doom-takeover-fissures {
+  position: absolute; inset: 15% 0 auto; width: 100%; height: 72%; opacity: 0;
+  stroke: #aafacd; stroke-width: 1.5; filter: drop-shadow(0 0 9px #70edab); transform-origin: 50% 62%;
+  animation: doom-takeover-fissures 3.6s both;
+}
+.doom-takeover-fissures path { vector-effect: non-scaling-stroke; }
+.doom-takeover-mask {
+  position: absolute; inset: 12% 0 16%; width: min(80vw, 590px); margin-inline: auto;
+  background: url('/doomsday/mask.svg') center / contain no-repeat;
+  animation: doom-takeover-mask 3.6s cubic-bezier(.23, 1, .32, 1) both;
+}
+@keyframes doom-takeover-scrim { 0% { opacity: 0; } 32% { opacity: .57; } 77%, 100% { opacity: 1; } }
+@keyframes doom-takeover-depth { 0%, 12% { opacity: 0; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes doom-takeover-fissures {
+  0%, 25% { opacity: 0; transform: scale(.92); }
+  60% { opacity: .66; } 100% { opacity: .12; transform: scale(1.05); }
+}
+@keyframes doom-takeover-mask {
+  0%, 29% { opacity: 0; transform: translateY(18%) scale(.92); }
+  85% { opacity: 1; } 100% { opacity: .95; transform: translateY(0) scale(1); }
+}
 
 @media (max-width: 900px) {
   [data-doom-opening] .profile-hero-inner { grid-template-columns: 1fr 1.4fr; min-height: 610px; }

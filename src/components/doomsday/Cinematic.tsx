@@ -5,16 +5,26 @@ import { playCinematic } from "./timeline";
 import { rafLockup } from "./raf-chibi";
 import "./cinematic.css";
 
-export default function Cinematic({ onExit, focusExit }: { onExit: () => void; focusExit: () => void }) {
+export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automatic }: {
+  onExit: () => void; focusExit: () => void; cueFilm: () => void; onReplay: () => void; automatic: boolean;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const [take, setTake] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  useEffect(() => playCinematic(stage.current!, () => setFinished(true)), [take]);
+  useEffect(() => {
+    cueFilm();
+    return playCinematic(stage.current!, () => setFinished(true));
+  }, [cueFilm, take]);
   useEffect(() => {
     if (finished) back.current?.focus();
   }, [finished]);
+  useEffect(() => {
+    if (!finished || !automatic || take !== 0) return;
+    const timer = window.setTimeout(onExit, 6000);
+    return () => window.clearTimeout(timer);
+  }, [automatic, finished, onExit, take]);
 
   return (
     <div data-doomsday-stage ref={stage}>
@@ -59,6 +69,7 @@ export default function Cinematic({ onExit, focusExit }: { onExit: () => void; f
             <button type="button" onClick={() => {
               // Return to the persistent Exit control before unmounting the focused end card.
               focusExit();
+              onReplay();
               setFinished(false);
               setTake(current => current + 1);
             }}>Replay</button>

@@ -1,6 +1,8 @@
 export const INTRO_SEEN = "doom-intro-seen";
 export const INTRO_ORIGIN = "doom-intro-origin";
 export const INTRO_READY = "doom-intro-ready";
+export const INTRO_DELAY_MS = 2000;
+export const TAKEOVER_SECONDS = 3.6;
 
 // Runs before paint. Guard input even if the visitor beats hydration.
 export const introBootstrap = `

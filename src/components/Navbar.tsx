@@ -74,8 +74,8 @@ const Navbar = () => {
                   aria-pressed={resolvedTheme === option.value}
                   onClick={event => {
                     if (resolvedTheme === option.value && option.value === "doom") return;
-                    setTheme(option.value);
                     if (option.value === "doom") playDoomsday(event.currentTarget);
+                    else setTheme(option.value);
                   }}
                   className={`theme-option${option.value === "doom" ? " theme-option-doom" : ""}`}
                 >

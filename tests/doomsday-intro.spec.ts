@@ -22,9 +22,9 @@ test('the original portrait is visible before 2 seconds, and Skip goes directly 
   await expect(portrait(page)).toBeHidden();
 });
 
-test('scroll, pointer and keyboard interaction leave the opening page in place', async ({ page, context }) => {
+test('scroll, pointer and keyboard interaction leave the opening page in place', async ({ page }) => {
+  await page.clock.install();
   for (const action of ['scroll', 'pointer', 'key']) {
-    await context.clearCookies();
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(portrait(page)).toBeVisible();
     if (action === 'scroll') await page.evaluate(() => scrollTo(0, 300));
@@ -33,7 +33,9 @@ test('scroll, pointer and keyboard interaction leave the opening page in place',
     await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'cancelled');
     await expect(skip(page)).toBeHidden();
     await expect(portrait(page)).toBeVisible();
+    await page.clock.fastForward(6500);
     await expect(cinematic(page)).toHaveCount(0);
+    await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
     await page.evaluate(() => localStorage.clear());
   }
 });
@@ -45,4 +47,62 @@ test('reduced motion bypasses both the original hero and the cinematic', async (
   await expect(portrait(page)).toBeHidden();
   await expect(skip(page)).toBeHidden();
   await expect(cinematic(page)).toHaveCount(0);
+  await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
+});
+
+test('idle first visit starts at 2 seconds, loads muted audio on demand, and opens the film once', async ({ page }) => {
+  const assets = new Set<string>();
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/doomsday/score.') || path.startsWith('/doomsday/ccc/raf-')) assets.add(path);
+  });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(portrait(page)).toBeVisible();
+  const audio = page.locator('[data-doom-audio]');
+  await expect(audio).not.toHaveAttribute('src');
+  expect(assets.size).toBe(0);
+  await expect(page.locator('.doom-takeover-mask')).toBeVisible();
+  const timing = await page.evaluate(() => performance.getEntriesByName('doom-takeover-start')[0].startTime - performance.getEntriesByName('doom-intro-origin')[0].startTime);
+  expect(timing).toBeGreaterThanOrEqual(1990);
+  expect(timing).toBeLessThan(2400);
+  await expect(audio).toHaveJSProperty('muted', true);
+  await expect.poll(() => [...assets].some(path => path.startsWith('/doomsday/score.'))).toBe(true);
+  await page.getByRole('button', { name: 'Sound on' }).click();
+  await expect(audio).toHaveJSProperty('muted', false);
+  await expect(audio).toHaveJSProperty('paused', false);
+  await expect(cinematic(page)).toBeVisible({ timeout: 6000 });
+  await expect(cinematic(page).getByText('To me, my X-Men!', { exact: true })).toBeVisible();
+  await expect(cinematic(page).getByRole('button', { name: 'Sound off' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(cinematic(page)).toHaveCount(0);
+  await expect(audio).toHaveJSProperty('paused', true);
+  await expect(replay(page)).toBeFocused();
+  assets.clear();
+  await page.reload();
+  await expect(replay(page)).toBeVisible();
+  await expect(portrait(page)).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('doom-sound'))).toBe('on');
+  await expect(page.locator('html')).not.toHaveAttribute('data-doom-intro');
+  expect(assets.size).toBe(0);
+  await replay(page).click();
+  await expect(audio).toHaveJSProperty('muted', false);
+  await expect(cinematic(page)).toBeVisible();
+  await cinematic(page).getByRole('button', { name: 'Sound off' }).click();
+  await expect(audio).toHaveJSProperty('muted', true);
+  await page.keyboard.press('Escape');
+  await replay(page).click();
+  await expect(audio).toHaveJSProperty('muted', true);
+  expect(errors).toEqual([]);
+});
+
+test('Escape during the takeover skips the film and stops the audio', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.doom-takeover-mask')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.doom-takeover-mask')).toHaveCount(0);
+  await expect(cinematic(page)).toHaveCount(0);
+  await expect(replay(page)).toBeVisible();
+  await expect(page.locator('[data-doom-audio]')).toHaveJSProperty('paused', true);
 });
