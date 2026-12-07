@@ -44,6 +44,11 @@
 .battlefield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .battlefield > div, .battlefield::after { position: absolute; inset: 0; }
 .battlefield-sky { background: url('/doomsday/battlefield-sky.svg') 50% 0 / max(100%, 900px) 100% no-repeat; }
+.battlefield-storm-light {
+  opacity: 0;
+  background: radial-gradient(ellipse at 68% 34%, #a1ffbb6e, transparent 33%),
+    radial-gradient(ellipse at 32% 40%, #7ce2a641, transparent 36%);
+}
 .battlefield-ridges { background: url('/doomsday/battlefield-ridges.svg') 50% 0 / max(100%, 1000px) 100% no-repeat; }
 .battlefield .battlefield-haze {
   inset: 36% -8% 12%;
@@ -52,6 +57,7 @@
     radial-gradient(ellipse at 24% 68%, #a1c1ac2c, transparent 44%);
 }
 .battlefield .battlefield-ground { inset: 61% 0 0; background: url('/doomsday/battlefield-ground.svg') 50% 100% / max(100%, 920px) 100% no-repeat; }
+.battlefield-embers { position: absolute; left: -5%; bottom: 3%; width: 110%; height: 43%; opacity: .48; }
 .battlefield::after {
   content: "";
   background: radial-gradient(ellipse at 50% 40%, transparent 32%, #050b0aed 113%),
@@ -217,6 +223,39 @@
 .profile-hero .doom-entry:focus-visible { outline-color: var(--entry-green); }
 @media (hover: hover) and (pointer: fine) {
   .doom-entry:hover .doom-entry-action { color: #0c1c14; background: var(--entry-green); border-color: var(--entry-green); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-hero { --battlefield-play-state: paused; }
+  .profile-hero[data-battlefield-active] { --battlefield-play-state: running; }
+  body:has(.doomsday-player[open], .inventory-dialog) .profile-hero { --battlefield-play-state: paused; }
+  .doom-entry-mask {
+    animation: doom-mask-reveal 920ms cubic-bezier(.23, 1, .32, 1) both, doom-mask-breathe 7.5s 2.4s ease-in-out infinite;
+    animation-play-state: var(--battlefield-play-state);
+  }
+  .doom-entry:active .doom-entry-mask { scale: .98; }
+  .battlefield-haze { animation: battlefield-haze 19s ease-in-out infinite alternate; animation-play-state: var(--battlefield-play-state); }
+  .battlefield-storm-light { animation: battlefield-light 16s 1.4s linear infinite; animation-play-state: var(--battlefield-play-state); }
+  .battlefield-embers g { animation: battlefield-embers 11s -3s linear infinite; animation-play-state: var(--battlefield-play-state); }
+  .battlefield-embers g + g { animation-duration: 15s; animation-delay: -7s; }
+  @keyframes doom-mask-reveal { from { transform: translateY(12px) scale(.96); opacity: .68; } to { transform: none; opacity: 1; } }
+  @keyframes doom-mask-breathe { 0%, 100% { transform: none; } 45% { transform: translateY(-4px) scale(1.014); } }
+  @keyframes battlefield-haze { from { transform: translateX(-2%) scale(1.02); opacity: .65; } to { transform: translateX(4%) scale(1.12); opacity: 1; } }
+  @keyframes battlefield-light { 0%, 27%, 39%, 78%, 89%, 100% { opacity: 0; } 30%, 81% { opacity: .7; } }
+  @keyframes battlefield-embers { 0% { transform: translate(-12px, 12px); opacity: 0; } 22%, 66% { opacity: 1; } 100% { transform: translate(25px, -62px); opacity: 0; } }
+
+  @supports (animation-timeline: view()) {
+    .profile-hero { view-timeline-name: --battlefield-view; }
+    .battlefield :is(.battlefield-sky, .battlefield-ridges, .battlefield-ground) {
+      animation: battlefield-parallax linear both;
+      animation-timeline: --battlefield-view;
+      animation-range: exit 0% exit 100%;
+      animation-play-state: var(--battlefield-play-state);
+    }
+    .battlefield-sky { --drift: -1.5%; }
+    .battlefield-ridges { --drift: -4%; }
+    .battlefield .battlefield-ground { --drift: -12%; inset-block-end: -10%; }
+    @keyframes battlefield-parallax { from { transform: none; } to { transform: translateY(var(--drift)); } }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .doom-entry-motion, .doom-entry-action svg { display: none; }

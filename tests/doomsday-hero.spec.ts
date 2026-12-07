@@ -45,12 +45,34 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
   expect(layout.overflow).toBe(false);
 });
 
+test('battlefield motion pauses off-screen and during playback', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const haze = page.locator('.battlefield-haze');
+  const mask = page.locator('.doom-entry-mask');
+  await expect(haze).toHaveCSS('animation-play-state', 'running');
+  await expect(mask).toHaveCSS('animation-name', 'doom-mask-reveal, doom-mask-breathe');
+  await expect(mask).toHaveCSS('animation-play-state', 'running');
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(haze).toHaveCSS('animation-play-state', 'paused');
+  await expect(mask).toHaveCSS('animation-play-state', 'paused');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(haze).toHaveCSS('animation-play-state', 'running');
+  await page.getByRole('button', { name: 'Doomsday Play cinematic' }).click();
+  await expect(page.getByRole('dialog', { name: 'Doomsday cinematic' })).toBeVisible();
+  await expect(haze).toHaveCSS('animation-play-state', 'paused');
+  await page.keyboard.press('Escape');
+  await expect(haze).toHaveCSS('animation-play-state', 'running');
+});
+
 test('with reduced motion, the emblem opens the still without a film', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Doomsday Show still frame' });
   await expect(button).toBeVisible();
-  await expect(button).toHaveCSS('animation-name', 'none');
+  for (const layer of ['.doom-entry-mask', '.battlefield-haze', '.battlefield-ridges', '.battlefield-storm-light', '.battlefield-embers g']) {
+    await expect(page.locator(layer).first()).toHaveCSS('animation-name', 'none');
+  }
   await expect(page.locator(identity)).toHaveCSS('transform', 'none');
   await expect(page.locator('html')).toHaveClass('light');
   await button.click();
