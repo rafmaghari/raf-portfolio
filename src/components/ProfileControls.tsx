@@ -1,11 +1,12 @@
 "use client";
 
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import type { ReactNode } from "react";
 import type { Extra, ExtraState } from "@/components/ProfileExtras";
 import { useDoomsdayPlayback } from "./doomsday-playback";
 
 type ControlKey = "glasses" | "cap" | "family" | Extra;
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; glasses: number; glassesName: string; cap: boolean; family: boolean; extras: ExtraState; onGlasses: () => void; onCap: () => void; onFamily: () => void; onExtra: (key: Extra) => void };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; preview: ReactNode; glasses: number; glassesName: string; cap: boolean; family: boolean; extras: ExtraState; onGlasses: () => void; onCap: () => void; onFamily: () => void; onExtra: (key: Extra) => void };
 const controls: {key: ControlKey; label: string}[] = [
   {key:"glasses",label:"Glasses"},{key:"cap",label:"Cap"},{key:"family",label:"Family"},{key:"headset",label:"Headset"},
   {key:"coffee",label:"Coffee mug"},{key:"laptop",label:"Laptop"},{key:"party",label:"Party mode"},{key:"night",label:"Day/night"},
@@ -52,7 +53,10 @@ export default function ProfileControls(props: Props) {
       <div className="inventory-position"><DialogPanel className="inventory-panel">
         <div className="inventory-heading"><div><p>RAF&apos;S KIT <span>·</span> 16 ITEMS</p><DialogTitle>Inventory<span>.</span></DialogTitle></div><button type="button" className="inventory-close" aria-label="Close inventory" onClick={() => props.onOpenChange(false)}>×</button></div>
         <p className="inventory-description">Pick an item to equip it. Tap again to put it away.</p>
-        <div className="inventory-grid" role="group" aria-label="Portrait items">{controls.map(({key,label}, index) => <button key={key} type="button" className={`inventory-slot rarity-${index % 4}`} aria-pressed={active(key)} aria-label={key === "glasses" ? `Glasses: ${props.glassesName}. Change style` : label} onClick={() => toggle(key)}><span className="inventory-slot-icon"><ControlIcon name={key} /></span><span className="inventory-slot-label">{label}</span><span className="inventory-slot-state" aria-hidden="true">{active(key) ? "Equipped" : "Equip"}</span></button>)}</div>
+        <div className="inventory-content">
+          <div className="inventory-preview">{props.preview}</div>
+          <div className="inventory-grid" role="group" aria-label="Portrait items">{controls.map(({key,label}, index) => <button key={key} type="button" className={`inventory-slot rarity-${index % 4}`} aria-pressed={active(key)} aria-label={key === "glasses" ? `Glasses: ${props.glassesName}. Change style` : label} onClick={() => toggle(key)}><span className="inventory-slot-icon"><ControlIcon name={key} /></span><span className="inventory-slot-label">{label}</span><span className="inventory-slot-state" aria-hidden="true">{active(key) ? "Equipped" : "Equip"}</span></button>)}</div>
+        </div>
       </DialogPanel></div>
     </Dialog>
   </div>;

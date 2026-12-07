@@ -19,7 +19,8 @@ test('Doom mode is opt-in, persisted and can be switched back to light or dark',
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 15, 11)');
   await expect(badge).toBeVisible();
   await expect(page.getByText('I build thoughtful digital things — even at the end of the world.')).toBeVisible();
-  await expect(page.getByTestId('portrait')).toHaveCSS('border-radius', '50%');
+  await expect(page.locator('.doom-entry-mask')).toBeVisible();
+  await expect(page.getByTestId('portrait')).toHaveCount(0);
   const replay = page.getByRole('button', { name: 'Replay Doomsday', exact: true });
   await expect(replay).toBeVisible();
   await replay.click();

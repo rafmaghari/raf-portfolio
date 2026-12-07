@@ -16,18 +16,21 @@ test('inventory equips all portrait items and preserves portfolio and contact', 
   const shot = async (name: string) => { await page.waitForTimeout(450); await page.screenshot({path: info.outputPath(`${name}.png`)}); };
   const bag = page.getByRole('button', {name: 'Open inventory'});
   await expect(bag).toBeVisible();
-  const portrait = (await page.getByTestId('portrait').boundingBox())!;
-  expect(portrait.x).toBeGreaterThanOrEqual(0);
-  expect(portrait.x + portrait.width).toBeLessThanOrEqual(info.project.use.viewport!.width);
+  await expect(page.getByTestId('portrait')).toHaveCount(0);
   await bag.click();
   const dialog = page.getByRole('dialog', {name: 'Inventory'});
   await expect(dialog).toBeVisible();
+  const preview = dialog.getByTestId('portrait');
+  await expect(preview).toBeVisible();
+  const portrait = (await preview.boundingBox())!;
+  expect(portrait.x).toBeGreaterThanOrEqual(0);
+  expect(portrait.x + portrait.width).toBeLessThanOrEqual(info.project.use.viewport!.width);
   const slots = dialog.getByRole('button', {name: /^(Glasses:|Cap$|Family$|Headset$|Coffee mug$|Laptop$|Party mode$|Day\/night$|Fireworks$|Cat$|Rubber duck$|Balloons$|Snow$|Coat and tie$)/});
   await expect(slots).toHaveCount(14);
   for (const slot of await slots.all()) { const box = (await slot.boundingBox())!; expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44); }
   await shot('inventory');
   await dialog.getByRole('button',{name:'Fireworks',exact:true}).click(); await dialog.getByRole('button',{name:'Coat and tie',exact:true}).click();
-  const stage = (await page.getByTestId('portrait').boundingBox())!, panel = (await page.locator('.inventory-panel').boundingBox())!;
+  const stage = (await preview.boundingBox())!, panel = (await dialog.getByRole('group', {name: 'Portrait items'}).boundingBox())!;
   await expect(page.getByTestId('fireworks-overlay')).toBeVisible();
   expect(await page.evaluate(() => [...document.querySelectorAll('*')].some(e => { const c = getComputedStyle(e); return c.backdropFilter !== 'none' && c.backdropFilter !== '' && !e.closest('nav') ; }))).toBe(false);
   expect(stage.x + stage.width <= panel.x || stage.y + stage.height <= panel.y || panel.x + panel.width <= stage.x || panel.y + panel.height <= stage.y).toBe(true);
@@ -42,8 +45,12 @@ test('inventory equips all portrait items and preserves portfolio and contact', 
       const currentPortrait = (await page.getByTestId('portrait').boundingBox())!;
       expect(balloon.x).toBeLessThan(currentPortrait.x);
     }
-    await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await shot(id);
-    await bag.click(); await dialog.getByRole('button', {name: label, exact: true}).click();
+    await shot(id);
+    await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('portrait')).toHaveCount(0);
+    await bag.click();
+    await expect(slot).toHaveAttribute('aria-pressed', 'true');
+    await slot.click();
     await expect(dialog.getByRole('button', {name: label, exact: true})).toHaveAttribute('aria-pressed', 'false'); await expect(page.getByTestId(id)).toHaveCount(0);
   }
   for (const style of ['Sunglasses', 'Round retro glasses', 'Pixel glasses']) {
@@ -55,9 +62,9 @@ test('inventory equips all portrait items and preserves portfolio and contact', 
   await page.emulateMedia({reducedMotion:'reduce'}); await bag.click();
   for (const [label, id] of items.slice(7)) { await dialog.getByRole('button',{name:label,exact:true}).click(); await expect(page.getByTestId(id)).toBeVisible(); const animated = page.getByTestId(id).locator('[data-motion]'); for (const child of await animated.all()) await expect(child).toHaveCSS('animation-name','none'); await dialog.getByRole('button',{name:label,exact:true}).click(); }
   await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:'Portfolio'}).click(); const work = page.getByRole('dialog');
-  await work.getByRole('button',{name:'Next project'}).click(); await expect(work.getByRole('button',{name:'Open Lifeya details'})).toBeVisible();
-  await work.getByRole('button',{name:'Previous project'}).click(); await work.getByRole('button',{name:'Open CareTale details'}).click(); await expect(work.getByRole('heading',{name:'CareTale'})).toBeVisible(); await work.getByRole('button',{name:'Back to work'}).click(); await work.getByRole('button',{name:'Close portfolio'}).click();
+  await page.getByRole('navigation', {name: 'Quick navigation'}).getByRole('link', {name: 'Portfolio'}).click();
+  await expect(page).toHaveURL(/#portfolio$/);
+  await expect(page.locator('#portfolio').getByRole('heading', {name: 'Recent projects'})).toBeVisible();
   await page.route('https://api.web3forms.com/submit', route => route.fulfill({json:{success:true}}));
   await page.getByLabel('Name',{exact:true}).fill('Demo User'); await page.getByLabel('Email',{exact:true}).fill('demo@example.test'); await page.getByLabel('Message',{exact:true}).fill('Hello'); await page.getByRole('button',{name:'Send Message'}).click(); await expect(page.getByText(/Thank you for your message/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
