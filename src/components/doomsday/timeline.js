@@ -23,7 +23,7 @@ function chibi(o){
   if(o.vest) body+=`<rect x="44" y="88" width="32" height="28" rx="6" fill="${o.vest}"/>`;
   // head
   const hy=50;
-  if(!o.helmet&&!o.doom) head+=`<ellipse cx="26" cy="${hy+6}" rx="6" ry="8" fill="${s}"/><ellipse cx="94" cy="${hy+6}" rx="6" ry="8" fill="${s}"/>`;
+  if(!o.helmet) head+=`<ellipse cx="26" cy="${hy+6}" rx="6" ry="8" fill="${s}"/><ellipse cx="94" cy="${hy+6}" rx="6" ry="8" fill="${s}"/>`;
   head+=`<circle cx="60" cy="${hy}" r="34" fill="${o.helmet||s}"/><circle cx="60" cy="${hy}" r="34" fill="url(#tShadeHead)" stroke="none"/>`;
   if(o.rock) head+=`<path d="M34 40 h14 v12 h-14z M52 30 h16 v12 h-16z M70 44 h16 v12 h-16z M40 60 h18 v12 h-18z M62 64 h18 v10 h-18z" fill="#c45a1c" opacity=".6"/>`;
   if(o.faceOpen&&o.helmet) head+=`<ellipse cx="60" cy="${hy+8}" rx="22" ry="19" fill="${s}"/>`;
@@ -52,7 +52,6 @@ function chibi(o){
   if(o.glasses) head+=`<circle cx="48" cy="${hy+6}" r="9" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="72" cy="${hy+6}" r="9" fill="none" stroke="#111" stroke-width="2.5"/><path d="M57 ${hy+6} h6" stroke="#111" stroke-width="2.5"/>`;
   if(o.visor) head+=`<rect x="30" y="${hy-2}" width="60" height="14" rx="7" fill="#222"/><rect data-visor="" x="34" y="${hy+1}" width="52" height="8" rx="4" fill="${o.visor}"/>`;
   if(o.domino) head+=`<path d="M34 ${hy} Q48 ${hy-8} 60 ${hy+2} Q72 ${hy-8} 86 ${hy} L84 ${hy+12} Q72 ${hy+8} 60 ${hy+10} Q48 ${hy+8} 36 ${hy+12}Z" fill="${o.domino}"/><ellipse cx="48" cy="${hy+5}" rx="4" ry="3" fill="#fff"/><ellipse cx="72" cy="${hy+5}" rx="4" ry="3" fill="#fff"/>`;
-  if(o.doom) head+=`<path d="M22 60 Q16 4 60 6 Q104 4 98 60 L92 90 L28 90Z" fill="#1f5a33"/><rect x="34" y="28" width="52" height="52" rx="14" fill="#9aa39d"/><rect x="40" y="46" width="14" height="5" rx="2" fill="#0a1"/><rect x="66" y="46" width="14" height="5" rx="2" fill="#0a1"/><rect x="52" y="64" width="16" height="4" rx="2" fill="#333"/><path d="M60 28 v40" stroke="#7b847f" stroke-width="2"/>`;
   if(o.horns) head+=`<path d="M38 26 Q26 0 14 -6 Q30 6 32 32Z M82 26 Q94 0 106 -6 Q90 6 88 32Z" fill="#c9a227"/>`;
   if(o.mag) head+=`<path d="M24 54 Q22 12 60 10 Q98 12 96 54 L90 54 Q90 26 60 24 Q30 26 30 54Z" fill="#b3202a"/><path d="M52 10 L60 24 L68 10" fill="#7a1018"/>`;
   if(o.antman) head+=`<path d="M40 20 Q30 0 22 -2 M80 20 Q90 0 98 -2" stroke="#222" stroke-width="3" fill="none"/><rect x="36" y="44" width="20" height="16" rx="8" fill="#e33"/><rect x="64" y="44" width="20" height="16" rx="8" fill="#e33"/>`;
@@ -80,7 +79,7 @@ function chibi(o){
 
 
 /* ---------- cast, laid out like the Doomsday line-up poster ----------
-   Doom looms huge at top centre; Avengers upper-left, Fantastic Four upper-right,
+   Avengers upper-left, Fantastic Four upper-right,
    Sam flies top-right; Thunderbolts lower-left; Wakanda + Shang-Chi lower-right;
    the X-Men form the front centre around Cyclops; Raf stands at the very front.
    x = % across, b = % up from the bottom, s = scale (smaller = further back). */
@@ -126,8 +125,6 @@ const BEATS=[
   {name:'Bob',power:'Power of a million suns',fx:'fire',bg:['#2a2208','#ffe27a'],slot:{x:5,b:28,s:.7},o:{hairStyle:'short',hair:'#3b2a20',suit:'#4a4a42'}},
  ]},
 ];
-const DOOM={o:{doom:true,suit:'#3e4744',cape:'#173a26',noEyes:true,belt:'#2a2f2c'}};
-const LOKI={o:{hairStyle:'long',hair:'#111',suit:'#1b5e3a',cape:'#0f3a24',horns:true,acc:'#c9a227',emblem:'stripe',ghost:true}};
 
 /**
  * Play the v5 film inside its own mounted stage. All SVG markup is generated
@@ -163,7 +160,6 @@ export function playCinematic(stage, onComplete) {
   function placeChar(options, slot, zIndex) {
     const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options)) + '<div class="sh"></div>');
     if (options.raf) character.dataset.doomRaf = 'front';
-    if (options.doom) character.dataset.doomFigure = '';
     Object.assign(character.style, { left: slot.x + '%', bottom: slot.b + '%', transform: `scale(${slot.s})`, zIndex });
     cast.appendChild(character);
     return character;
@@ -244,6 +240,10 @@ export function playCinematic(stage, onComplete) {
   }
 
   function run(){
+    const mask = el('img', 'doom-figure');
+    mask.dataset.doomFigure = '';
+    mask.alt = '';
+    mask.src = '/doomsday/mask.svg';
     T(()=>stage.classList.add('cine'),50);
     // Raf walks to centre front (his slot), camera pushes in, bubble
     const raf=placeChar({raf:true},{x:50,b:14,s:1.2},200);
@@ -257,37 +257,23 @@ export function playCinematic(stage, onComplete) {
     T(()=>{$('bubble').animate([{transform:'scale(1)',opacity:1},{transform:'scale(.94)',opacity:0}],{duration:220,fill:'forwards'});cam.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:ease,fill:'forwards'})},3700);
     let t=4300;
     BEATS.forEach(b=>{beat(b,t);t+=3100});
-    // pull back to reveal the formation
-    T(()=>{clearTrip();cam.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:1400,easing:'ease-out',fill:'forwards'})},t);
-    t+=1600;
-    // Doom rises into the open centre lane
-    T(()=>{stage.animate([{filter:'brightness(1)'},{filter:'brightness(.35)'}],{duration:600,fill:'forwards'})},t);
-    T(()=>{stage.getAnimations().forEach(a=>a.cancel());doFlash('#b8ffd6',.9,700);shake(18);
-      stage.classList.add('doom-arrives');
-      const bolts=el('div',null,`<svg viewBox="0 0 1000 600" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><g fill="none" stroke-linecap="round"><path d="M80 0 L140 90 L110 120 L190 230 L160 260 L240 360" stroke="#3ff0c0" stroke-width="2.5" opacity=".7"/><path d="M260 0 L230 70 L280 110 L250 180" stroke="#ffb86b" stroke-width="2" opacity=".6"/><path d="M920 0 L860 80 L890 120 L800 220 L830 250 L760 340" stroke="#5ab4ff" stroke-width="2.5" opacity=".7"/><path d="M700 0 L740 60 L700 100 L730 170" stroke="#9fd8ff" stroke-width="2" opacity=".6"/></g></svg>`);
-      Object.assign(bolts.style,{position:'absolute',inset:0,zIndex:0});cast.appendChild(bolts);
-      bolts.animate([{opacity:0},{opacity:1,offset:.38},{opacity:.6}],{duration:1600,fill:'forwards'});
-      const d=placeChar(DOOM.o,{x:50,b:34,s:2.5},5);
-      d.animate([{transform:'translateY(80px) scale(2.5)',opacity:0,filter:'drop-shadow(0 0 0 #3ff0c0)'},{transform:'scale(2.5)',opacity:1,filter:'drop-shadow(0 0 40px #3ff0c0)'}],{duration:1600,easing:'ease-out',fill:'forwards'});
-      const lk=placeChar(LOKI.o,{x:50,b:30,s:.55},6);lk.animate([{opacity:0},{opacity:0,offset:.6},{opacity:.7}],{duration:2600,fill:'forwards'});
-      [...cast.children].forEach(c=>{if(c!==d&&c!==lk&&c!==bolts)c.animate([{filter:'none'},{filter:'drop-shadow(0 0 8px #5ab4ff88)'}],{duration:800,fill:'forwards'})});
-      // Let the formation fall away, then hold on Doom alone until the title hit.
-      T(() => {
-        cast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 440, fill: 'forwards' });
-      }, 1840);
-      T(() => {
-        d.getAnimations().forEach(animation => animation.cancel());
-        d.removeAttribute('style');
-        cast.replaceChildren(d);
-        stage.classList.add('doom-solo');
-        cast.getAnimations().forEach(animation => animation.cancel());
-        d.animate([{ opacity: 0, scale: .93 }, { opacity: 1, scale: 1 }], {
-          duration: 1200, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards',
-        });
-      }, 2280);
-    },t+800);
-    t+=4600;
-    T(onComplete,t);
+    // Hold the finished formation, without Raf, before the first finale transition.
+    T(() => {
+      clearTrip();
+      raf.remove();
+      stage.classList.add('doom-finale');
+    }, t);
+    T(() => cast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }), t + 1600);
+    T(() => {
+      cast.replaceChildren(mask);
+      cast.getAnimations().forEach(animation => animation.cancel());
+      stage.classList.add('doom-solo');
+      doFlash('#b8ffd6', .25, 900);
+      mask.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 1500, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards',
+      });
+    }, t + 2400);
+    T(onComplete, t + 6200);
   }
 
   run();
@@ -298,6 +284,6 @@ export function playCinematic(stage, onComplete) {
     clearTrip();
     $('chapter').textContent = '';
     $('bubble').textContent = '';
-    stage.classList.remove('cine', 'doom-arrives', 'doom-solo');
+    stage.classList.remove('cine', 'doom-finale', 'doom-solo');
   };
 }

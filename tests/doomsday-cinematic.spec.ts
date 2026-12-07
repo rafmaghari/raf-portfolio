@@ -55,6 +55,17 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   expect(terrain).toEqual([
     '/doomsday/battlefield-ground.svg', '/doomsday/battlefield-ridges.svg', '/doomsday/battlefield-sky.svg',
   ]);
+  const frames = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {
+    const result = { raf: 0, shared: 0 };
+    const sample = () => {
+      if (!stage.isConnected) return;
+      if (stage.classList.contains('doom-finale') && stage.querySelector('[data-doom-raf]')) result.raf++;
+      if (stage.querySelector('[data-doom-figure]') && stage.querySelector('[data-doom-role="cast"] .char')) result.shared++;
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+    return result;
+  });
   const triptych = dialog.locator('[data-doom-role="trip"]');
   const rounds = await triptych.evaluateHandle(element => {
     const groups = new Set<string>();
@@ -71,13 +82,14 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   )).toBe(true);
   await screenshot(page, `cinematic-triptych-${testInfo.project.name}`);
   const cast = dialog.locator('[data-doom-role="cast"] .char');
-  await expect(cast).toHaveCount(27, { timeout: 40000 });
-  await expect(cast.nth(25)).toHaveCSS('opacity', '1');
-  expect(await landscape.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
-  await screenshot(page, `cinematic-finale-${testInfo.project.name}`);
-  const solo = dialog.locator('.doom-solo [data-doom-role="cast"] > [data-doom-figure]');
+  await expect(dialog.locator('.doom-finale')).toBeAttached({ timeout: 40000 });
+  await expect(cast).toHaveCount(24);
+  await screenshot(page, `cinematic-formation-${testInfo.project.name}`);
+  const solo = dialog.locator('.doom-solo [data-doom-role="cast"] > img[data-doom-figure]');
   await expect(solo).toBeVisible();
-  await expect(cast).toHaveCount(1);
+  await expect(solo).toHaveAttribute('src', '/doomsday/mask.svg');
+  await solo.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(cast).toHaveCount(0);
   await expect(dialog.locator('[data-doom-raf]')).toHaveCount(0);
   const center = await solo.evaluate(element => {
     const figure = element.getBoundingClientRect();
@@ -90,6 +102,8 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await screenshot(page, `cinematic-doom-solo-${testInfo.project.name}`);
   await expect(dialog.getByRole('heading', { name: 'See you when I see you in cinema', exact: true })).toBeVisible({ timeout: 8000 });
   await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
+  await expect(solo).toBeVisible();
+  expect(await frames.evaluate(result => result)).toEqual({ raf: 0, shared: 0 });
   expect(await rounds.evaluate(groups => groups.size)).toBe(8);
   await expect(dialog.getByText(/December 18, 2026/)).toBeVisible();
   await expect(dialog.getByText(/Not affiliated with Marvel Studios/)).toBeVisible();
