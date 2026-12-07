@@ -15,6 +15,17 @@ const syne = Syne({
   variable: "--font-syne",
 });
 
+const themes = ["light", "dark", "doom"];
+// OpenNext can add out-of-scope helpers to next-themes' stringified function.
+// Run a self-contained bootstrap before paint; next-themes still owns updates and persistence.
+const themeBootstrap = `try {
+  const themes = ${JSON.stringify(themes)};
+  const stored = localStorage.getItem('theme');
+  const theme = themes.includes(stored) ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.classList.add(theme);
+  if (theme !== 'doom') document.documentElement.style.colorScheme = theme;
+} catch {}`;
+
 export const metadata: Metadata = {
   title: "Rafael Maghari - Fullstack Developer",
   description:
@@ -28,6 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body
         className={`${dmSans.className} ${syne.variable}`}
         suppressHydrationWarning
@@ -35,7 +47,8 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
-          themes={["light", "dark", "doom"]}
+          themes={themes}
+          scriptProps={{ type: "text/plain" }}
           enableSystem
           disableTransitionOnChange
         >

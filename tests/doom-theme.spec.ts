@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test.use({ colorScheme: 'light', reducedMotion: 'reduce' });
 
+test('the saved theme applies before client scripts hydrate', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', error => errors.push(error));
+  await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
+  await page.route('**/_next/static/**.js', route => route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass('doom');
+  expect(errors).toEqual([]);
+});
+
 test('Doom mode is opt-in, persisted and can be switched back to light or dark', async ({ page }, testInfo) => {
   await page.goto('/');
   const root = page.locator('html');
