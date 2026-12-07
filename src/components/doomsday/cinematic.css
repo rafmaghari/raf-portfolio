@@ -14,7 +14,7 @@
   pointer-events: none;
 }
 [data-doomsday-stage] .bar.t { top: 0; transform-origin: top; }
-[data-doomsday-stage] .bar.b { bottom: 0; transform-origin: bottom; }
+[data-doomsday-stage] .bar.b { bottom: 0; height: var(--film-foot, var(--film-bar)); transform-origin: bottom; }
 [data-doomsday-stage].cine .bar { transform: scaleY(1); }
 /* The camera carries the terrain with the cast; the existing push-in provides the motion. */
 [data-doomsday-stage] .film-landscape {
@@ -33,8 +33,10 @@
     radial-gradient(ellipse at 79% 27%, #1677ad52, transparent 45%),
     linear-gradient(0deg, #04091d70, transparent 50%);
 }
+[data-doomsday-stage] .film-roster { position: absolute; inset: 0; }
 [data-doomsday-stage] .char {
   position: absolute; width: var(--char-width, 120px); aspect-ratio: 3 / 4;
+  left: var(--slot-x); bottom: var(--slot-b); transform: scale(var(--slot-scale));
   margin-left: calc(var(--char-width, 120px) / -2); transform-origin: 50% 100%;
 }
 [data-doomsday-stage] :is(.char, .panel .hero) svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px #0008); }
@@ -103,7 +105,7 @@
 [data-doomsday-stage] .end {
   position: absolute; inset: 55% 0 0; z-index: 59; display: flex; flex-direction: column;
   justify-content: center; align-items: center; gap: clamp(5px, 1.4dvh, 13px);
-  padding: 8px 16px var(--film-bar); text-align: center;
+  padding: 8px 16px var(--film-foot, var(--film-bar)); text-align: center;
   background: linear-gradient(transparent, #020805ed 35%);
   animation: doomsday-card-in 800ms cubic-bezier(.23, 1, .32, 1) both;
 }
@@ -120,21 +122,54 @@
 [data-doomsday-stage] .end button:focus-visible { outline: 2px solid #2bd47a; outline-offset: 3px; }
 [data-doomsday-stage] .end .credit { max-width: 36ch; margin-top: 8px; color: #a9c0b3; font-size: 12px; letter-spacing: .03em; text-transform: none; }
 
-@media (max-width: 760px) {
-  [data-doomsday-stage] { --char-width: clamp(42px, 14vw, 85px); --close-up: clamp(144px, 45vw, 220px); }
+@media (max-width: 760px), (max-height: 500px) {
+  [data-doomsday-stage] { --char-width: clamp(42px, 14vw, 85px); }
   [data-doomsday-stage] .raf-set-lockup { left: 50%; top: calc(var(--film-bar) + 20px); bottom: auto; transform: translateX(-50%); width: min(62vw, 260px); }
-  [data-doomsday-stage] .panel { border-inline-width: 2px; }
-  [data-doomsday-stage] .panel:nth-child(1) { left: 0; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
-  [data-doomsday-stage] .panel:nth-child(2) { left: 32%; clip-path: polygon(11% 0, 100% 0, 88% 100%, 0 100%); }
-  [data-doomsday-stage] .panel:nth-child(3) { left: 64%; width: 36%; clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%); }
-  [data-doomsday-stage] .panel .hero { bottom: 12%; }
-  [data-doomsday-stage] .panel .cap { inset: 12% 12% auto 14%; }
+  [data-doomsday-stage] [data-doom-role="trip"] {
+    inset: calc(var(--film-bar) + 32px) 6px var(--film-foot, var(--film-bar));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  }
+  [data-doomsday-stage] .panel:nth-child(n) {
+    position: relative; inset: auto; width: auto; border: 0; clip-path: none;
+    display: grid; grid-template-rows: minmax(64px, 1fr) clamp(86px, 30dvh, 190px) minmax(0, 1fr);
+  }
+  [data-doomsday-stage] .panel .cap {
+    position: relative; inset: auto; align-self: end; min-width: 0;
+    text-align: center; padding: 0 6px 6px; overflow-wrap: anywhere;
+  }
   [data-doomsday-stage] .panel .cap b {
-    font: 800 clamp(13px, 3.8vw, 20px)/1.1 system-ui, sans-serif;
-    text-transform: none; overflow-wrap: break-word; letter-spacing: 0;
+    font: 800 clamp(13px, 3.45vw, 17px)/1.1 system-ui, sans-serif;
+    text-transform: none; letter-spacing: 0;
   }
   [data-doomsday-stage] .panel .cap small { display: none; }
-  [data-doomsday-stage] .panel .cap em { font-size: 10px; padding: 4px 5px; }
+  [data-doomsday-stage] .panel .cap em { font-size: 11px; padding: 3px 5px; margin-top: 5px; }
+  [data-doomsday-stage] .panel .figure-space {
+    position: relative; display: grid; place-items: center; padding-inline: clamp(6px, 1.8vw, 14px);
+  }
+  [data-doomsday-stage] .panel .hero {
+    position: relative; width: 100%; height: 100%; left: auto; bottom: auto;
+    margin: 0; aspect-ratio: auto; transform-origin: center;
+  }
+  [data-doomsday-stage] :is(.char, .panel .hero) svg { display: block; overflow: hidden; filter: none; }
+  [data-doomsday-stage] .toon { filter: none; }
+  [data-doomsday-stage] .panel .speed { opacity: .38; }
+  [data-doomsday-stage]:has([data-doom-role="trip"]:not(:empty)) .film-roster { visibility: hidden; }
+  [data-doomsday-stage] .film-roster {
+    inset: calc(var(--film-bar) + 18px) 10px calc(var(--film-foot, var(--film-bar)) + 16px);
+    display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+    place-items: center;
+  }
+  [data-doomsday-stage] .film-roster > .char {
+    position: relative; left: auto; bottom: auto; margin: 0; transform: none; width: min(88%, 9dvh);
+  }
+}
+@media (max-height: 500px) {
+  [data-doomsday-stage] { --film-foot: clamp(8px, 3dvh, 18px); }
+  [data-doomsday-stage] .film-roster { grid-template: repeat(3, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
+  [data-doomsday-stage] .film-roster > .char { width: min(88%, 14dvh); }
+  [data-doomsday-stage] .end { gap: 4px; }
+  [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
+  [data-doomsday-stage] .end .credit { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-doomsday-stage] :is(.bar, .speed, .end, [data-doom-figure]) { animation: none; transition: none; }

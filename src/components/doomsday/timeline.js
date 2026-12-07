@@ -1,7 +1,8 @@
 import { rafChibi } from './raf-chibi';
 
 // Chibi art, cast positions and shot timings from the Doomsday v5 prototype.
-function chibi(o){
+function chibi(o, compact = false){
+  const viewBox = compact ? (o.bigWings ? '-40 -8 200 172' : '0 -8 120 172') : '0 0 120 160';
   const s=o.skin||'#f2c9a0', suit=o.suit||'#334', acc=o.acc||'#ccc', hair=o.hair||'#222';
   let back='',head='',over='';
   if(o.cape) back+=`<path d="M38 88 Q60 80 82 88 L92 150 Q60 158 28 150Z" fill="${o.cape}"/>`;
@@ -73,7 +74,7 @@ function chibi(o){
   if(o.prop==='magic') over+=`<circle cx="98" cy="112" r="10" fill="#39ff88" opacity=".7"/><circle cx="98" cy="112" r="18" fill="#39ff88" opacity=".18"/>`;
   const op=o.ghost?'opacity=".45"':'';
   const shine=(o.hairStyle&&o.hairStyle!=='none'&&!o.helmet)?`<path d="M40 24 Q56 16 74 20" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>`:'';
-  return `<svg viewBox="0 0 120 160" ${op}><g class="toon" filter="url(#tOutline)"><g transform="translate(60 156) scale(.88) translate(-60 -156)">${back}${body}</g><g transform="translate(60 86) scale(1.22) translate(-60 -86)">${head}${shine}</g>${over}</g></svg>`;
+  return `<svg viewBox="${viewBox}" ${op}><g class="toon" filter="url(#tOutline)"><g transform="translate(60 156) scale(.88) translate(-60 -156)">${back}${body}</g><g transform="translate(60 86) scale(1.22) translate(-60 -86)">${head}${shine}</g>${over}</g></svg>`;
 }
 
 
@@ -135,6 +136,9 @@ const BEATS=[
 export function playCinematic(stage, onComplete) {
   const $ = role => stage.querySelector(`[data-doom-role="${role}"]`);
   const cam = $('cam'), cast = $('cast'), trip = $('trip'), flash = $('flash');
+  const roster = el('div', 'film-roster');
+  cast.appendChild(roster);
+  const compact = window.matchMedia('(max-width: 760px), (max-height: 500px)');
   const timers = [];
   const T = (fn, ms) => timers.push(window.setTimeout(fn, ms));
   const ease = 'cubic-bezier(.2,.8,.2,1)';
@@ -158,10 +162,13 @@ export function playCinematic(stage, onComplete) {
     return element;
   }
   function placeChar(options, slot, zIndex) {
-    const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options)) + '<div class="sh"></div>');
+    const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options, compact.matches)) + '<div class="sh"></div>');
     if (options.raf) character.dataset.doomRaf = 'front';
-    Object.assign(character.style, { left: slot.x + '%', bottom: slot.b + '%', transform: `scale(${slot.s})`, zIndex });
-    cast.appendChild(character);
+    character.style.setProperty('--slot-x', `${slot.x}%`);
+    character.style.setProperty('--slot-b', `${slot.b}%`);
+    character.style.setProperty('--slot-scale', slot.s);
+    character.style.zIndex = zIndex;
+    (options.raf ? cast : roster).appendChild(character);
     return character;
   }
   const zOf=b=>100-b; // lower on screen = closer = in front
@@ -214,18 +221,40 @@ export function playCinematic(stage, onComplete) {
       const ch=$('chapter');ch.textContent=b.chapter;ch.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'});
       clearTrip();
       b.heroes.forEach((p,i)=>{
-        const pn=el('div','panel',`<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div><div class="fxl"></div><div class="hero">${chibi(p.o)}</div><div class="cap" style="color:${p.bg[1]}"><small>${b.chapter}</small><b style="color:#fff">${p.name}</b><em style="color:${p.bg[1]}">${p.power}</em></div>`);
+        const pn=el('div','panel',`<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div><div class="cap" style="color:${p.bg[1]}"><small>${b.chapter}</small><b style="color:#fff">${p.name}</b><em style="color:${p.bg[1]}">${p.power}</em></div><div class="figure-space"><div class="fxl"></div><div class="hero">${chibi(p.o, compact.matches)}</div></div>`);
         trip.appendChild(pn);
-        pn.animate([{transform:`translateY(${i%2?'':'-'}110%)`},{transform:'translateY(0)'}],{duration:420,delay:i*140,easing:ease,fill:'backwards'});
-        const h=pn.querySelector('.hero');h.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:2200,delay:i*140,easing:'ease-out'});
-        T(()=>power(p,h,pn.querySelector('.fxl')),i*140+250);
+        const h = pn.querySelector('.hero'), fx = pn.querySelector('.fxl');
+        if (compact.matches) {
+          // Travel stays inside the artwork lane; the caption never follows the figure.
+          pn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', fill: 'backwards' });
+          h.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 720, easing: 'ease-out' });
+          fx.style.background = `radial-gradient(ellipse, ${p.bg[1]}88, transparent 67%)`;
+          fx.animate([{ opacity: 0, transform: 'scale(.72)' }, { opacity: .8, offset: .32 }, { opacity: 0, transform: 'scale(1.08)' }], {
+            duration: 1500, delay: 230 + i * 140, fill: 'both', easing: 'ease-out',
+          });
+        } else {
+          pn.animate([{transform:`translateY(${i%2?'':'-'}110%)`},{transform:'translateY(0)'}],{duration:420,delay:i*140,easing:ease,fill:'backwards'});
+          h.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:2200,delay:i*140,easing:'ease-out'});
+          T(()=>power(p,h,fx),i*140+250);
+        }
       });
     },t0);
     // exit: each close-up hero flies to their formation slot (FLIP)
     T(()=>{
       $('chapter').animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
-      trip.classList.add('leaving');
       const panels = [...trip.children];
+      if (compact.matches) {
+        panels.forEach(panel => panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }));
+        T(() => {
+          clearTrip();
+          b.heroes.forEach(hero => placeChar(hero.o, hero.slot, zOf(hero.slot.b)).animate(
+            [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration: 320, fill: 'backwards', easing: 'ease-out' },
+          ));
+        }, 250);
+        return;
+      }
+      trip.classList.add('leaving');
       const starts = panels.map(panel => panel.querySelector('.hero').getBoundingClientRect());
       const characters = b.heroes.map(hero => placeChar(hero.o, hero.slot, zOf(hero.slot.b)));
       const destinations = characters.map(character => character.getBoundingClientRect());
@@ -255,6 +284,7 @@ export function playCinematic(stage, onComplete) {
       b.textContent='';
       [...'To me, my X-Men!'].forEach((ch,i)=>T(()=>b.textContent+=ch,120+i*55));},2100);
     T(()=>{$('bubble').animate([{transform:'scale(1)',opacity:1},{transform:'scale(.94)',opacity:0}],{duration:220,fill:'forwards'});cam.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:ease,fill:'forwards'})},3700);
+    T(() => { if (compact.matches) raf.remove(); }, 4100);
     let t=4300;
     BEATS.forEach(b=>{beat(b,t);t+=3100});
     // Hold the finished formation, without Raf, before the first finale transition.
