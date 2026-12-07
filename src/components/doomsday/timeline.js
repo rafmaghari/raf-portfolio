@@ -136,9 +136,9 @@ const BEATS=[
 export function playCinematic(stage, onComplete) {
   const $ = role => stage.querySelector(`[data-doom-role="${role}"]`);
   const cam = $('cam'), cast = $('cast'), trip = $('trip'), flash = $('flash');
-  const roster = el('div', 'film-roster');
-  cast.appendChild(roster);
   const compact = window.matchMedia('(max-width: 760px), (max-height: 500px)');
+  const roster = compact.matches ? el('div', 'film-roster') : cast;
+  if (roster !== cast) cast.appendChild(roster);
   const timers = [];
   const T = (fn, ms) => timers.push(window.setTimeout(fn, ms));
   const ease = 'cubic-bezier(.2,.8,.2,1)';
@@ -221,7 +221,10 @@ export function playCinematic(stage, onComplete) {
       const ch=$('chapter');ch.textContent=b.chapter;ch.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'});
       clearTrip();
       b.heroes.forEach((p,i)=>{
-        const pn=el('div','panel',`<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div><div class="cap" style="color:${p.bg[1]}"><small>${b.chapter}</small><b style="color:#fff">${p.name}</b><em style="color:${p.bg[1]}">${p.power}</em></div><div class="figure-space"><div class="fxl"></div><div class="hero">${chibi(p.o, compact.matches)}</div></div>`);
+        const figure = `<div class="fxl"></div><div class="hero">${chibi(p.o, compact.matches)}</div>`;
+        const caption = `<div class="cap" style="color:${p.bg[1]}"><small>${b.chapter}</small><b style="color:#fff">${p.name}</b><em style="color:${p.bg[1]}">${p.power}</em></div>`;
+        const content = compact.matches ? `${caption}<div class="figure-space">${figure}</div>` : `${figure}${caption}`;
+        const pn=el('div','panel',`<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div>${content}`);
         trip.appendChild(pn);
         const h = pn.querySelector('.hero'), fx = pn.querySelector('.fxl');
         if (compact.matches) {
@@ -296,7 +299,8 @@ export function playCinematic(stage, onComplete) {
     T(() => cast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }), t + 1600);
     const group = el('div', 'doom-group-shot');
     T(() => {
-      const heroes = [...roster.children];
+      // Separate shots use separate nodes: no visible hero jumps from one layout to another.
+      const heroes = [...roster.children].map(hero => hero.cloneNode(true));
       const left = el('div', 'doom-flank');
       const right = el('div', 'doom-flank');
       left.append(...heroes.slice(0, 12));
