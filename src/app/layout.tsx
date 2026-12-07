@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { DM_Sans, Syne } from "next/font/google";
 import "./globals.css";
+import "./doomsday-intro.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { introBootstrap } from "@/components/doomsday/intro";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -20,7 +22,7 @@ const themes = ["light", "dark", "doom"];
 // Run a self-contained bootstrap before paint; next-themes still owns updates and persistence.
 const themeBootstrap = `try {
   const themes = ${JSON.stringify(themes)};
-  const stored = localStorage.getItem('theme');
+  ${introBootstrap}
   const theme = themes.includes(stored) ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.classList.add(theme);
   if (theme !== 'doom') document.documentElement.style.colorScheme = theme;

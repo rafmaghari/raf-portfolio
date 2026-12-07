@@ -1,9 +1,17 @@
 import { defineConfig } from '@playwright/test';
 
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3098';
+
 export default defineConfig({
   testDir: './tests',
   timeout: 180_000,
-  use: { baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3098', video: 'off', trace: 'off' },
+  use: {
+    baseURL, video: 'off', trace: 'off',
+    // Most tests exercise normal portfolio use after the one-time intro.
+    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [
+      { name: 'doom-intro-seen', value: '1' }, { name: 'theme', value: 'system' },
+    ] }] },
+  },
   projects: [
     { name: 'chromium-mobile', use: { browserName: 'chromium', hasTouch: true, viewport: { width: 390, height: 844 } } },
     { name: 'chromium-desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
