@@ -31,11 +31,16 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
-  await expect(dialog.locator('[data-doom-raf="talk"] img')).toHaveCount(3);
+  const raf = dialog.locator('[data-doom-raf="front"] img');
+  await expect(raf).toHaveCount(1);
+  await expect(raf).toHaveAttribute('src', '/doomsday/ccc/raf-front.webp');
   await expect.poll(() => [...brandAssets].sort()).toEqual([
-    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/raf-surprised.webp',
-    '/doomsday/ccc/raf-talk.webp', '/doomsday/ccc/raf-wink.webp',
+    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/raf-front.webp',
   ]);
+  expect(await raf.evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    return image.naturalWidth;
+  })).toBeGreaterThan(0);
   const landscape = dialog.locator('[data-doom-role="landscape"]');
   await expect(landscape).toBeVisible();
   const terrain = await landscape.evaluate(async element => {
@@ -70,10 +75,20 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(cast.nth(25)).toHaveCSS('opacity', '1');
   expect(await landscape.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
   await screenshot(page, `cinematic-finale-${testInfo.project.name}`);
-  await expect(dialog.locator('.doom-encounter [data-doom-raf="surprised"] [data-raf-pose="surprised"]')).toHaveCSS('opacity', '1');
-  await expect(dialog.locator('.doom-encounter [data-doom-raf="wink"] [data-raf-pose="wink"]')).toHaveCSS('opacity', '1');
-  await screenshot(page, `cinematic-encounter-${testInfo.project.name}`);
-  await expect(dialog.getByRole('heading', { name: 'See you in Doomsday' })).toBeVisible({ timeout: 8000 });
+  const solo = dialog.locator('.doom-solo [data-doom-role="cast"] > [data-doom-figure]');
+  await expect(solo).toBeVisible();
+  await expect(cast).toHaveCount(1);
+  await expect(dialog.locator('[data-doom-raf]')).toHaveCount(0);
+  const center = await solo.evaluate(element => {
+    const figure = element.getBoundingClientRect();
+    const stage = element.closest('[data-doomsday-stage]')!.getBoundingClientRect();
+    return { x: (figure.x + figure.width / 2 - stage.x) / stage.width, y: (figure.y + figure.height / 2 - stage.y) / stage.height };
+  });
+  expect(center.x).toBeCloseTo(.5, 2);
+  expect(center.y).toBeCloseTo(.5, 2);
+  await expect(solo).toHaveCSS('opacity', '1');
+  await screenshot(page, `cinematic-doom-solo-${testInfo.project.name}`);
+  await expect(dialog.getByRole('heading', { name: 'See you when I see you in cinema', exact: true })).toBeVisible({ timeout: 8000 });
   await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
   expect(await rounds.evaluate(groups => groups.size)).toBe(8);
   await expect(dialog.getByText(/December 18, 2026/)).toBeVisible();

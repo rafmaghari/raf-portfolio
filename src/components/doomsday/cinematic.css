@@ -43,11 +43,8 @@
 [data-doomsday-stage] .char .sh { position: absolute; inset: auto 21% -5px; height: 8%; border-radius: 50%; background: #0008; filter: blur(3px); }
 [data-doomsday-stage] .raf-pose {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-  object-position: center bottom; opacity: 0; filter: drop-shadow(0 6px 7px #0009);
+  object-position: center bottom; filter: drop-shadow(0 6px 7px #0009);
 }
-[data-doomsday-stage] [data-doom-raf="talk"] [data-raf-pose="talk"],
-[data-doomsday-stage] [data-doom-raf="surprised"] [data-raf-pose="surprised"],
-[data-doomsday-stage] [data-doom-raf="wink"] [data-raf-pose="wink"] { opacity: 1; }
 [data-doomsday-stage] .raf-set-lockup {
   position: absolute; z-index: 2; left: 8%; bottom: calc(var(--film-bar) + 36px);
   width: clamp(190px, 24vw, 326px); border: 1px solid #63625e; border-radius: 5px;
@@ -93,15 +90,26 @@
   pointer-events: none;
 }
 
+[data-doomsday-stage].doom-solo .film-landscape::after {
+  background: radial-gradient(ellipse at 50% 45%, #81d9ac70, #07130edb 53%, #020805);
+}
+[data-doomsday-stage].doom-solo [data-doom-figure] {
+  --solo-width: min(42vw, 23dvh, 208px);
+  width: var(--solo-width); margin-left: calc(var(--solo-width) / -2);
+  left: 50%; top: 50%; transform: translateY(-50%); transform-origin: center;
+  transition: transform 800ms cubic-bezier(.23, 1, .32, 1);
+}
+[data-doomsday-stage].doom-solo:has(.end) [data-doom-figure] { transform: translateY(calc(-50% - 11dvh)); }
 [data-doomsday-stage] .end {
-  position: absolute; inset: 0; z-index: 59; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; gap: 16px; padding: calc(var(--film-bar) + 8px) 24px;
-  background: radial-gradient(ellipse at 50% 44%, #000e, #000b 75%); text-align: center;
+  position: absolute; inset: 55% 0 0; z-index: 59; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: clamp(5px, 1.4dvh, 13px);
+  padding: 8px 16px var(--film-bar); text-align: center;
+  background: linear-gradient(transparent, #020805ed 35%);
   animation: doomsday-card-in 800ms cubic-bezier(.23, 1, .32, 1) both;
 }
 @keyframes doomsday-card-in { from { opacity: 0; } to { opacity: 1; } }
 [data-doomsday-stage] .end h2 {
-  max-width: 14ch; font: 900 clamp(32px, 7vw, 84px)/1 Georgia, serif; letter-spacing: .085em;
+  max-width: 20ch; font: 900 clamp(22px, min(6vw, 6dvh), 66px)/1 Georgia, serif; letter-spacing: .085em;
   color: #e1f8ea; text-transform: uppercase; text-shadow: 0 3px 40px rgb(57 255 136 / .55); text-wrap: balance;
 }
 [data-doomsday-stage] .end p { color: #c5e3d1; font-size: clamp(12px, 2vw, 15px); letter-spacing: .13em; text-transform: uppercase; }
@@ -129,5 +137,5 @@
   [data-doomsday-stage] .panel .cap em { font-size: 10px; padding: 4px 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-doomsday-stage] :is(.bar, .speed, .end) { animation: none; transition: none; }
+  [data-doomsday-stage] :is(.bar, .speed, .end, [data-doom-figure]) { animation: none; transition: none; }
 }

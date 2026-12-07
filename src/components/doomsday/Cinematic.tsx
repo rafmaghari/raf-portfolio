@@ -62,7 +62,7 @@ export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automa
       </div>
       {finished && (
         <section className="end" aria-labelledby="doomsday-end-title">
-          <h2 id="doomsday-end-title">See you in Doomsday</h2>
+          <h2 id="doomsday-end-title">See you when I see you in cinema</h2>
           <p>Avengers: Doomsday · in cinemas <time dateTime="2026-12-18">December 18, 2026</time></p>
           <div className="end-actions">
             <button ref={back} type="button" onClick={onExit}>Back to portfolio</button>
