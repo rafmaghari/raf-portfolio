@@ -3,7 +3,7 @@
   position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden;
   --film-bar: max(8dvh, 61px);
   --close-up: clamp(220px, 25vw, 300px);
-  background: radial-gradient(ellipse at 50% 80%, #1b2a3a 0%, #0a0f18 55%, #030407 100%);
+  background: #0d1716;
   color: white;
 }
 [data-doomsday-stage] .film-defs { position: absolute; }
@@ -16,19 +16,24 @@
 [data-doomsday-stage] .bar.t { top: 0; transform-origin: top; }
 [data-doomsday-stage] .bar.b { bottom: 0; transform-origin: bottom; }
 [data-doomsday-stage].cine .bar { transform: scaleY(1); }
-[data-doomsday-stage] .sky {
+/* The camera carries the terrain with the cast; the existing push-in provides the motion. */
+[data-doomsday-stage] .film-landscape {
   position: absolute; inset: 0;
-  background-image: radial-gradient(1px 1px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff6, transparent), radial-gradient(1.5px 1.5px at 40% 12%, #fff7, transparent), radial-gradient(1px 1px at 85% 40%, #fff5, transparent), radial-gradient(1px 1px at 10% 50%, #fff5, transparent);
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 39%, #07100cc7 106%),
+    radial-gradient(ellipse at 51% 77%, #abd5ad2e, transparent 31%),
+    radial-gradient(ellipse 55% 18% at 49% 62%, #a8c7ac3d, transparent 88%),
+    url('/doomsday/battlefield-ground.svg') center bottom / max(100%, 680px) 55% no-repeat,
+    url('/doomsday/battlefield-ridges.svg') center top / max(100%, 680px) 100% no-repeat,
+    url('/doomsday/battlefield-sky.svg') center top / max(100%, 690px) 100% no-repeat;
 }
-[data-doomsday-stage] .floor {
-  position: absolute; inset: auto -20% 0; height: 46%; transform: perspective(700px) rotateX(58deg); transform-origin: 50% 0;
-  border-top: 1px solid rgb(160 200 240 / .2);
-  background: linear-gradient(180deg, rgb(120 160 200 / .12), transparent), repeating-linear-gradient(90deg, rgb(160 200 240 / .08) 0 1px, transparent 1px 90px), repeating-linear-gradient(0deg, rgb(160 200 240 / .06) 0 1px, transparent 1px 90px);
+[data-doomsday-stage] .film-landscape::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 27% 32%, #1e835e66, transparent 53%),
+    radial-gradient(ellipse at 79% 27%, #1677ad52, transparent 45%),
+    linear-gradient(0deg, #04091d70, transparent 50%);
 }
-[data-doomsday-stage] .spot {
-  position: absolute; left: 27%; bottom: 6%; width: 46%; height: 12%; border-radius: 50%;
-  background: radial-gradient(ellipse, rgb(160 200 255 / .22), transparent 70%);
-}
+[data-doomsday-stage].doom-arrives .film-landscape::after { opacity: 1; }
 [data-doomsday-stage] .char {
   position: absolute; width: var(--char-width, 120px); aspect-ratio: 3 / 4;
   margin-left: calc(var(--char-width, 120px) / -2); transform-origin: 50% 100%;

@@ -262,7 +262,7 @@ export function playCinematic(stage, onComplete) {
     // Doom rises into the open centre lane
     T(()=>{stage.animate([{filter:'brightness(1)'},{filter:'brightness(.35)'}],{duration:600,fill:'forwards'})},t);
     T(()=>{stage.getAnimations().forEach(a=>a.cancel());doFlash('#b8ffd6',.9,700);shake(18);
-      stage.style.background='radial-gradient(ellipse at 30% 30%,#0f4a44 0%,transparent 45%),radial-gradient(ellipse at 72% 30%,#0f3a6a 0%,transparent 45%),radial-gradient(ellipse at 50% 85%,#2a1f5a 0%,transparent 50%),#03050a';
+      stage.classList.add('doom-arrives');
       const bolts=el('div',null,`<svg viewBox="0 0 1000 600" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><g fill="none" stroke-linecap="round"><path d="M80 0 L140 90 L110 120 L190 230 L160 260 L240 360" stroke="#3ff0c0" stroke-width="2.5" opacity=".7"/><path d="M260 0 L230 70 L280 110 L250 180" stroke="#ffb86b" stroke-width="2" opacity=".6"/><path d="M920 0 L860 80 L890 120 L800 220 L830 250 L760 340" stroke="#5ab4ff" stroke-width="2.5" opacity=".7"/><path d="M700 0 L740 60 L700 100 L730 170" stroke="#9fd8ff" stroke-width="2" opacity=".6"/></g></svg>`);
       Object.assign(bolts.style,{position:'absolute',inset:0,zIndex:0});cast.appendChild(bolts);
       bolts.animate([{opacity:0},{opacity:1,offset:.38},{opacity:.6}],{duration:1600,fill:'forwards'});
@@ -283,7 +283,6 @@ export function playCinematic(stage, onComplete) {
     clearTrip();
     $('chapter').textContent = '';
     $('bubble').textContent = '';
-    stage.style.background = '';
-    stage.classList.remove('cine');
+    stage.classList.remove('cine', 'doom-arrives');
   };
 }

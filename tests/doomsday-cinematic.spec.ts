@@ -35,6 +35,20 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect.poll(() => [...brandAssets].sort()).toEqual([
     '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/logo-bw-dark.svg',
   ]);
+  const landscape = dialog.locator('[data-doom-role="landscape"]');
+  await expect(landscape).toBeVisible();
+  const terrain = await landscape.evaluate(async element => {
+    const layers = [...getComputedStyle(element).backgroundImage.matchAll(/url\("([^\"]+)"\)/g)];
+    return Promise.all(layers.map(async ([, url]) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return new URL(url).pathname;
+    }));
+  });
+  expect(terrain).toEqual([
+    '/doomsday/battlefield-ground.svg', '/doomsday/battlefield-ridges.svg', '/doomsday/battlefield-sky.svg',
+  ]);
   const triptych = dialog.locator('[data-doom-role="trip"]');
   const rounds = await triptych.evaluateHandle(element => {
     const groups = new Set<string>();
@@ -43,6 +57,8 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
     }).observe(element, { childList: true });
     return groups;
   });
+  await expect(dialog.getByText('To me, my X-Men!', { exact: true })).toBeVisible();
+  await screenshot(page, `cinematic-opening-${testInfo.project.name}`);
   await expect(triptych.getByText('Cyclops', { exact: true })).toBeVisible({ timeout: 7000 });
   await expect.poll(() => triptych.locator('.panel').evaluateAll(panels =>
     panels.length === 3 && panels.every(panel => getComputedStyle(panel).transform === 'none'),
@@ -51,6 +67,7 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   const cast = dialog.locator('[data-doom-role="cast"] .char');
   await expect(cast).toHaveCount(27, { timeout: 40000 });
   await expect(cast.nth(25)).toHaveCSS('opacity', '1');
+  expect(await landscape.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
   await screenshot(page, `cinematic-finale-${testInfo.project.name}`);
   await expect(dialog.getByRole('heading', { name: 'See you in Doomsday' })).toBeVisible({ timeout: 8000 });
   await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
