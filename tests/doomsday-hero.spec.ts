@@ -7,6 +7,7 @@ const entry = '.doom-entry';
 test('the portrait and details move left together as the emblem enters', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
   const frames = await page.locator(hero).evaluate((section, { identity, entry }) => {
     const profile = section.querySelector<HTMLElement>(identity)!;
     const emblem = section.querySelector<HTMLElement>(entry)!;
@@ -27,6 +28,8 @@ test('the portrait and details move left together as the emblem enters', async (
     return {
       first,
       photo: photo.getBoundingClientRect().toJSON(),
+      radius: getComputedStyle(photo).borderRadius,
+      quickNavTop: document.querySelector('.profile-bottom-nav')!.getBoundingClientRect().top,
       title: title.getBoundingClientRect().toJSON(),
       profile: profile.getBoundingClientRect().toJSON(),
       emblem: emblem.getBoundingClientRect().toJSON(),
@@ -34,7 +37,10 @@ test('the portrait and details move left together as the emblem enters', async (
       overflow: document.documentElement.scrollWidth > innerWidth,
     };
   }, { identity, entry });
-  const mobile = info.project.use.viewport!.width <= 700;
+  const { width, height } = info.project.use.viewport!;
+  const mobile = width <= 700;
+  expect(frames.photo.width).toBeCloseTo(frames.photo.height);
+  expect(frames.radius).toBe('50%');
   expect(frames.first.opacity).toBe('0');
   expect(frames.opacity).toBe('1');
   expect(frames.first.photo - frames.photo.x).toBeGreaterThan(10);
@@ -44,6 +50,7 @@ test('the portrait and details move left together as the emblem enters', async (
     expect(frames.title.x).toBeCloseTo(frames.photo.x);
     expect(frames.title.y).toBeGreaterThan(frames.photo.bottom);
     expect(frames.emblem.y).toBeGreaterThan(frames.profile.bottom);
+    if (width === 390 && height === 844) expect(frames.quickNavTop - frames.emblem.bottom).toBeGreaterThanOrEqual(12);
   } else {
     expect(frames.title.x).toBeGreaterThan(frames.photo.right);
     expect(frames.emblem.x).toBeGreaterThan(frames.profile.right);
