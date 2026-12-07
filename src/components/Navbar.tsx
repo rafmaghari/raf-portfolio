@@ -5,9 +5,15 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { SunIcon, MoonIcon } from "@heroicons/react/24/outline";
 
+const themeOptions = [
+  { value: "light", label: "Light theme", Icon: SunIcon },
+  { value: "dark", label: "Dark theme", Icon: MoonIcon },
+  { value: "doom", label: "Doomsday mode" },
+] as const;
+
 const Navbar = () => {
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -44,46 +50,36 @@ const Navbar = () => {
             </svg>
           </Link>
 
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
-              >
-                {item.name}
-              </Link>
-            ))}
+          <div className="flex items-center gap-2 md:gap-6 lg:gap-8">
+            <div className="hidden md:flex items-center gap-5 lg:gap-8">
+              {navigation.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
+            <div role="group" aria-label="Site theme" className="theme-switch">
+              {themeOptions.map(option => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-label={option.label}
+                  title={option.label}
+                  aria-pressed={resolvedTheme === option.value}
+                  onClick={() => setTheme(option.value)}
+                  className={`theme-option${option.value === "doom" ? " theme-option-doom" : ""}`}
+                >
+                  {"Icon" in option ? <option.Icon className="h-4 w-4" aria-hidden="true" /> : <span className="theme-doom-icon" aria-hidden="true">☢</span>}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <SunIcon className="h-5 w-5" />
-              ) : (
-                <MoonIcon className="h-5 w-5" />
-              )}
-            </button>
-          </div>
-
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full border border-zinc-200 dark:border-zinc-700"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <SunIcon className="h-5 w-5" />
-              ) : (
-                <MoonIcon className="h-5 w-5" />
-              )}
-            </button>
-            <button
-              type="button"
-              className="p-2 rounded-lg text-zinc-700 dark:text-zinc-300"
+              className="md:hidden min-h-[44px] min-w-[44px] p-2 rounded-lg text-zinc-700 dark:text-zinc-300"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-expanded={isMenuOpen}
               aria-label="Menu"

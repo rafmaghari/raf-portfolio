@@ -1,3 +1,11 @@
+const { zinc } = require('tailwindcss/colors');
+
+// Keep existing utilities (including opacity modifiers) on the shared theme palette.
+const themeZinc = Object.fromEntries(Object.entries(zinc).map(([shade, hex]) => [
+  shade,
+  `rgb(var(--theme-zinc-${shade}, ${hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(' ')}) / <alpha-value>)`,
+]));
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -5,10 +13,11 @@ module.exports = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  darkMode: "class",
+  darkMode: ["class", ":is(.dark, .doom)"],
   theme: {
     extend: {
       colors: {
+        zinc: themeZinc,
         primary: {
           50: "#f0f9ff",
           100: "#e0f2fe",

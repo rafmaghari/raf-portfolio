@@ -18,8 +18,8 @@
 .portfolio :global(.selected-dot[aria-current=true] span) { width: 8px; height: 8px; }
 .portfolio :global(.selected-arrow) { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d4d4d8; border-radius: 50%; }
 .portfolio :global(.selected-arrow:hover) { background: #f4f4f5; }
-:global(.dark) .portfolio :global(.selected-arrow) { border-color: #52525b; }
-:global(.dark) .portfolio :global(.selected-arrow:hover) { background: #27272a; }
+:global(:is(.dark, .doom)) .portfolio :global(.selected-arrow) { @apply border-zinc-600; }
+:global(:is(.dark, .doom)) .portfolio :global(.selected-arrow:hover) { @apply bg-zinc-800; }
 @media (min-width: 640px) { .portfolio :global(.selected-dot) { width: 30px; } }
 @media (max-width: 420px) {
   .portfolio :global(.selected-carousel > div:nth-child(2)) { column-gap: 0; padding-inline: 0; }

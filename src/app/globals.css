@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+.doom {
+  color-scheme: dark;
+  --theme-zinc-50: 242 255 248;
+  --theme-zinc-100: 228 248 237;
+  --theme-zinc-200: 210 234 221;
+  --theme-zinc-300: 184 214 197;
+  --theme-zinc-400: 154 183 166;
+  --theme-zinc-500: 118 152 133;
+  --theme-zinc-600: 83 117 99;
+  --theme-zinc-700: 55 84 70;
+  --theme-zinc-800: 39 65 53;
+  --theme-zinc-900: 17 35 27;
+  --theme-zinc-950: 7 15 11;
+  --doom-accent: #2bd47a;
+  --doom-ink: #07170e;
+}
+.doom ::selection { background: var(--doom-accent); color: var(--doom-ink); }
+
+.theme-switch {
+  display: flex; flex: none; border: 1px solid; padding: 2px; border-radius: 999px;
+  @apply border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300;
+}
+.theme-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.theme-option[aria-pressed="true"] { @apply bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950; }
+.doom .theme-option-doom[aria-pressed="true"] { background: var(--doom-accent); color: var(--doom-ink); }
+.theme-option:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.theme-doom-icon { font: 19px/1 system-ui, sans-serif; }
+@media (hover: hover) and (pointer: fine) {
+  .theme-option[aria-pressed="false"]:hover { @apply bg-zinc-100 dark:bg-zinc-900; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-option { transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms ease; }
+  .theme-option:active { transform: scale(.96); }
+}
+
 .profile-hero { position: relative; background: #eee9df; color: #171717; overflow: hidden; }
 .profile-hero.is-night { background: #18181b; color: #f8f1df; }
 .profile-day-sun { position: absolute; width: 58px; right: 4%; top: 18px; opacity: .5; pointer-events: none; }
@@ -9,9 +44,9 @@
 .profile-night-sky svg { width: 100%; height: 100%; }
 .profile-hero.is-night .profile-copy, .profile-hero.is-night .profile-hint { color: #dededb; }
 .profile-hero.is-night .profile-intro h1 span { color: #fafaf9; }
-.dark .profile-hero:not(.is-night) { background: #18181b; color: #fafaf9; }
-.dark .profile-hero:not(.is-night) .profile-copy { color: #d4d4d4; }
-.dark .profile-hero:not(.is-night) .profile-intro h1 span { color: #fafaf9; }
+:is(.dark, .doom) .profile-hero:not(.is-night) { background: rgb(var(--theme-zinc-900, 24 24 27)); color: #fafaf9; }
+:is(.dark, .doom) .profile-hero:not(.is-night) .profile-copy { color: rgb(var(--theme-zinc-300, 212 212 212)); }
+:is(.dark, .doom) .profile-hero:not(.is-night) .profile-intro h1 span { color: #fafaf9; }
 .profile-hero-inner { position: relative; max-width: 1440px; margin: auto; min-height: 690px; padding: 70px 6%; display: grid; grid-template-columns: 1fr minmax(300px, 500px) 1fr; align-items: center; gap: 18px; }
 .profile-intro { position: relative; z-index: 3; }
 .profile-intro > p:first-child { font-size: 18px; margin-bottom: 8px; }

@@ -132,41 +132,37 @@
   overflow-wrap: anywhere;
 }
 
-:global(.dark) .heading p,
-:global(.dark) .disclosure p {
-  color: #a1a1aa;
+:global(:is(.dark, .doom)) .heading p,
+:global(:is(.dark, .doom)) .disclosure p {
+  @apply text-zinc-400;
 }
 
-:global(.dark) .tile {
-  color: #e4e4e7;
-  background: #18181b;
-  border-color: #27272a;
+:global(:is(.dark, .doom)) .tile {
+  @apply text-zinc-200 bg-zinc-900 border-zinc-800;
 }
 
-:global(.dark) .disclosure {
-  border-color: #27272a;
+:global(:is(.dark, .doom)) .disclosure {
+  @apply border-zinc-800;
 }
 
-:global(.dark) .toggle {
-  color: #e4e4e7;
-  border-color: #3f3f46;
+:global(:is(.dark, .doom)) .toggle {
+  @apply text-zinc-200 border-zinc-700;
 }
 
-:global(.dark) .toggle:active {
-  background: #27272a;
+:global(:is(.dark, .doom)) .toggle:active {
+  @apply bg-zinc-800;
 }
 
-:global(.dark) .category li {
-  color: #d4d4d8;
-  border-color: #3f3f46;
+:global(:is(.dark, .doom)) .category li {
+  @apply text-zinc-300 border-zinc-700;
 }
 
 @media (hover: hover) {
   .tile:hover .mark { color: var(--brand); }
   .tile:hover { background: #f4f4f5; }
   .toggle:hover { background: #f4f4f5; border-color: #a1a1aa; }
-  :global(.dark) .tile:hover,
-  :global(.dark) .toggle:hover { background: #27272a; }
+  :global(:is(.dark, .doom)) .tile:hover,
+  :global(:is(.dark, .doom)) .toggle:hover { @apply bg-zinc-800; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

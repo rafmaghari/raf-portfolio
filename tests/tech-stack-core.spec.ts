@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import config from '../src/config.json';
 
-// Keep a watchable record of this focused interaction, not the rest of the site.
-test.use({ video: 'on', trace: 'on' });
+// Allow a watchable record when explicitly requested.
+if (process.env.TECH_STACK_RECORD) test.use({ video: 'on', trace: 'on' });
 
 const coreNames = [
   'Laravel', 'PHP', 'Vue', 'React', 'Next.js', 'TypeScript',
@@ -27,6 +27,7 @@ test('ten core tools lead to the complete toolkit with keyboard controls in both
   const mark = (step: string) => timeline.push({ step, seconds: (Date.now() - started) / 1000 });
   await page.goto('/');
   const nav = page.locator('nav.sticky');
+  await expect(nav).toBeVisible();
   if (await nav.getByRole('button', { name: 'Menu', exact: true }).isVisible()) {
     await nav.getByRole('button', { name: 'Menu', exact: true }).click();
   }
@@ -46,10 +47,8 @@ test('ten core tools lead to the complete toolkit with keyboard controls in both
   await expect(core.locator('img')).toHaveCount(0);
   await expect(tiles).toHaveText(coreNames);
 
-  for (const theme of ['light', 'dark']) {
-    if (await page.locator('html').evaluate((html, currentTheme) => html.classList.contains('dark') !== (currentTheme === 'dark'), theme)) {
-      await nav.getByRole('button', { name: 'Toggle theme' }).click();
-    }
+  for (const [theme, label] of [['light', 'Light theme'], ['dark', 'Dark theme']]) {
+    await nav.getByRole('button', { name: label }).click();
     await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
     await core.scrollIntoViewIfNeeded();
     mark(`${theme}: ten monochrome core tiles, in order`);
