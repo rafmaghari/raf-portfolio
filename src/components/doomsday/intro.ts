@@ -24,12 +24,14 @@ export const introBootstrap = `
       performance.mark(${JSON.stringify(INTRO_ORIGIN)});
       const early = new AbortController();
       const cancel = event => {
-        if (event.type !== 'keydown' && event.target?.closest?.('[data-doom-intro-control]')) return;
-        root.dataset.doomIntro = event.key === 'Escape' ? 'skip' : 'cancelled';
+        const control = event.target?.closest?.('[data-doom-intro-control]');
+        const clickedSkip = event.type === 'click' && control?.classList.contains('doom-intro-skip');
+        if (!clickedSkip && (event.type === 'click' || (event.type !== 'keydown' && control))) return;
+        root.dataset.doomIntro = clickedSkip || event.key === 'Escape' ? 'skip' : 'cancelled';
         localStorage.setItem(seenKey, '1');
         early.abort();
       };
-      for (const type of ['pointerdown', 'keydown', 'wheel', 'scroll']) {
+      for (const type of ['pointerdown', 'keydown', 'wheel', 'scroll', 'click']) {
         document.addEventListener(type, cancel, { capture: true, passive: true, signal: early.signal });
       }
       window.addEventListener(${JSON.stringify(INTRO_READY)}, () => early.abort(), { once: true });

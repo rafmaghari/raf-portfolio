@@ -22,6 +22,25 @@ test('the original portrait is visible before 2 seconds, and Skip goes directly 
   await expect(portrait(page)).toBeHidden();
 });
 
+test('Skip works before the client bundle hydrates', async ({ page }) => {
+  let release!: () => void;
+  const hydration = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/_next/static/**/*.js', async route => {
+    await hydration;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await skip(page).click();
+    await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'skip');
+  } finally {
+    release();
+  }
+  await expect(replay(page)).toBeVisible();
+  await expect(cinematic(page)).toHaveCount(0);
+  await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
+});
+
 test('scroll, pointer and keyboard interaction leave the opening page in place', async ({ page }) => {
   await page.clock.install();
   for (const action of ['scroll', 'pointer', 'key']) {
