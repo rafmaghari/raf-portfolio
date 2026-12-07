@@ -4,7 +4,7 @@ test.use({ video: 'on', trace: 'on' });
 
 test('recent projects retain their descriptions and image fallbacks in the carousel', async ({ page }) => {
   await page.route('**/_next/image?**', async route => {
-    if (new URL(route.request().url()).searchParams.get('url') === '/project1.jpg') await route.abort();
+    if (new URL(route.request().url()).searchParams.get('url') === '/caravea-au.webp') await route.abort();
     else await route.continue();
   });
   await page.goto('/#portfolio');
@@ -17,7 +17,9 @@ test('recent projects retain their descriptions and image fallbacks in the carou
   ]);
   for (const [number, href] of [[1, 'https://conect.au'], [3, 'https://caravea.au']] as const) {
     await section.getByRole('button', { name: `Show project ${number}:` }).click();
-    await section.locator('[data-active="true"]').getByRole('button', { name: 'View details' }).click();
+    const active = section.locator('[data-active="true"]');
+    if (number === 3) await expect(active.getByRole('img', { name: 'Project image unavailable' })).toBeVisible();
+    await active.getByRole('button', { name: 'View details' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Full-stack Engineer and Tech Lead');
     await expect(dialog.getByRole('link', { name: 'View project' })).toHaveAttribute('href', href);

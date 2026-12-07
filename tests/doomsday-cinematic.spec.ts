@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const doomButton = (page: Page) => page.getByRole('button', { name: 'Doomsday mode', exact: true });
+const emblem = (page: Page) => page.getByRole('button', { name: 'Doomsday Play cinematic', exact: true });
 const replayButton = (page: Page) => page.getByRole('button', { name: 'Replay Doomsday', exact: true });
 const cinematic = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cinematic' });
 
@@ -11,16 +12,16 @@ async function screenshot(page: Page, name: string) {
 test.use({ colorScheme: 'light', reducedMotion: 'no-preference' });
 
 test('plays all eight triptychs to the end card, then keeps Doom mode without autoplaying on reload', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open inventory' })).toBeVisible();
   await expect(cinematic(page)).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass('light');
+  await expect(emblem(page)).toBeVisible();
 
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-
-  await doomButton(page).click();
+  await emblem(page).click();
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
@@ -47,20 +48,21 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(dialog.getByText(/December 18, 2026/)).toBeVisible();
   await expect(dialog.getByText(/Not affiliated with Marvel Studios/)).toBeVisible();
   await screenshot(page, `cinematic-end-${testInfo.project.name}`);
-  expect(errors).toEqual([]);
 
   await dialog.getByRole('button', { name: 'Back to portfolio' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(doomButton(page)).toBeFocused();
+  await expect(emblem(page)).toBeFocused();
   await expect(replayButton(page)).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await screenshot(page, `doom-live-${testInfo.project.name}`);
   await page.reload();
   await expect(replayButton(page)).toBeVisible();
   await expect(dialog).toHaveCount(0);
   await expect(doomButton(page)).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
 });
 
-test('Esc and Exit return focus and keep the Doom theme; only Replay restarts it in Doom mode', async ({ page }) => {
+test('Esc and Exit return focus and keep Doom mode; the theme toggle does not replay while active', async ({ page }) => {
   await page.goto('/');
   await doomButton(page).click();
   const dialog = cinematic(page);
@@ -70,6 +72,10 @@ test('Esc and Exit return focus and keep the Doom theme; only Replay restarts it
   await expect(doomButton(page)).toBeFocused();
   await doomButton(page).click();
   await expect(dialog).toHaveCount(0);
+  await emblem(page).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(emblem(page)).toBeFocused();
   await replayButton(page).click();
   await dialog.getByRole('button', { name: 'Exit (Esc)' }).click();
   await expect(dialog).toHaveCount(0);
