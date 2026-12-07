@@ -22,10 +22,6 @@ const Navbar = () => {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return null;
-  }
-
   const navigation = [
     { name: "About", href: "#about" },
     { name: "Tech stack", href: "#skills" },
@@ -71,7 +67,7 @@ const Navbar = () => {
                   type="button"
                   aria-label={option.label}
                   title={option.label}
-                  aria-pressed={resolvedTheme === option.value}
+                  aria-pressed={mounted && resolvedTheme === option.value}
                   onClick={event => {
                     if (resolvedTheme === option.value && option.value === "doom") return;
                     if (option.value === "doom") playDoomsday(event.currentTarget);

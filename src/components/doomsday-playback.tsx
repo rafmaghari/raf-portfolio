@@ -80,10 +80,9 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
   useLayoutEffect(() => { if (taking) skipButton.current?.focus({ preventScroll: true }); }, [taking]);
   const finish = useCallback(() => {
     if (document.documentElement.dataset.doomIntro !== "taking") return;
-    settle();
     setTaking(false);
     setSession({ trigger: null });
-  }, [settle]);
+  }, []);
   const play = useCallback((button: HTMLElement) => {
     settle();
     setTaking(false);
@@ -113,7 +112,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       <button ref={skipButton} type="button" className="doom-intro-skip" data-doom-intro-control onClick={skip}>Skip Doomsday</button>
       {taking && <SoundToggle on={on} toggle={toggle} />}
       <div className="sr-only doom-still-status" role="status">{still ? "Reduced motion is on. Showing the Doomsday still." : ""}</div>
-      {session && <PlaybackDialog session={session} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} onReplay={replay} />}
+      {session && <PlaybackDialog session={session} settle={settle} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} onReplay={replay} />}
     </PlaybackContext.Provider>
   );
 }
@@ -128,8 +127,8 @@ function SoundToggle({ on, toggle }: { on: boolean; toggle: () => void }) {
   </button>;
 }
 
-function PlaybackDialog({ session, onClose, audioOn, toggleAudio, cueFilm, onReplay }: {
-  session: Session; onClose: () => void; audioOn: boolean; toggleAudio: () => void;
+function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFilm, onReplay }: {
+  session: Session; settle: () => void; onClose: () => void; audioOn: boolean; toggleAudio: () => void;
   cueFilm: () => void; onReplay: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -140,6 +139,7 @@ function PlaybackDialog({ session, onClose, audioOn, toggleAudio, cueFilm, onRep
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
+    if (!session.trigger) settle();
     exit.current?.focus();
     return () => {
       element.close();
@@ -147,7 +147,7 @@ function PlaybackDialog({ session, onClose, audioOn, toggleAudio, cueFilm, onRep
       if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
       else document.querySelector<HTMLElement>(".doom-replay")?.focus({ preventScroll: true });
     };
-  }, [session]);
+  }, [session, settle]);
 
   useEffect(() => {
     let active = true;
@@ -165,7 +165,7 @@ function PlaybackDialog({ session, onClose, audioOn, toggleAudio, cueFilm, onRep
   }, [onClose]);
 
   return (
-    <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" onCancel={event => { event.preventDefault(); onClose(); }}>
+    <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" data-doom-automatic={!session.trigger ? "" : undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
       <SoundToggle on={audioOn} toggle={toggleAudio} />
       <button ref={exit} type="button" className="doomsday-exit" onClick={onClose}>Exit (Esc)</button>
       {Film ? <Film onExit={onClose} focusExit={() => exit.current?.focus()} cueFilm={cueFilm} onReplay={onReplay} automatic={!session.trigger} /> : (

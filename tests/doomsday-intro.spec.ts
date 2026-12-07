@@ -58,6 +58,16 @@ test('idle first visit starts at 2 seconds, loads muted audio on demand, and ope
   });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    Object.assign(window, { doomUnexpectedShifts: shifts });
+    if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { hadRecentInput: boolean; value: number })[]) {
+        if (!entry.hadRecentInput) shifts.push(entry.value);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(portrait(page)).toBeVisible();
   const audio = page.locator('[data-doom-audio]');
@@ -79,6 +89,8 @@ test('idle first visit starts at 2 seconds, loads muted audio on demand, and ope
   await expect(cinematic(page)).toHaveCount(0);
   await expect(audio).toHaveJSProperty('paused', true);
   await expect(replay(page)).toBeFocused();
+  const shifts = await page.evaluate(() => (window as Window & { doomUnexpectedShifts?: number[] }).doomUnexpectedShifts ?? []);
+  expect(shifts.reduce((total, shift) => total + shift, 0)).toBeLessThanOrEqual(.01);
   assets.clear();
   await page.reload();
   await expect(replay(page)).toBeVisible();

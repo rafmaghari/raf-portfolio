@@ -19,7 +19,7 @@ export function useDoomsdaySound() {
     const audio = media.current!;
     let choice: string | null = null;
     try { choice = localStorage.getItem(SOUND_KEY); } catch { /* unavailable storage */ }
-    audio.muted = fromIntro ? choice !== "on" || !navigator.userActivation?.hasBeenActive : choice === "off";
+    audio.muted = choice !== "on" || (fromIntro && !navigator.userActivation?.hasBeenActive);
     setOn(!audio.muted);
     if (!audio.hasAttribute("src")) {
       const opus = audio.canPlayType('audio/ogg; codecs="opus"');

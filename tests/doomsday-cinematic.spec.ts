@@ -98,6 +98,8 @@ test('Esc and Exit return focus and keep Doom mode; the theme toggle does not re
   await doomButton(page).click();
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Sound on' })).toBeVisible();
+  await expect(page.locator('[data-doom-audio]')).toHaveJSProperty('muted', true);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(doomButton(page)).toBeFocused();
