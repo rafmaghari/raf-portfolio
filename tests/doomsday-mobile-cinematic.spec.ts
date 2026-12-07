@@ -14,7 +14,7 @@ for (const [width, height] of phoneSizes) {
     const observations = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {
       type Bounds = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'>;
       const rounds = new Set<string>(), problems = new Set<string>();
-      let formation = 0;
+      let formation = 0, groupCast = 0;
       let lastSample = -Infinity;
       const stageBounds = () => stage.getBoundingClientRect();
       const inside = (a: Bounds, b: Bounds) => a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
@@ -48,23 +48,31 @@ for (const [width, height] of phoneSizes) {
           scene.push(art);
         }
         if (panels.length) return;
-        const roster = stage.querySelectorAll<SVGGraphicsElement>('.film-roster .toon');
-        formation = Math.max(formation, roster.length);
-        for (const shape of roster) {
+        const group = stage.querySelector('.doom-group-shot');
+        const roster = stage.querySelectorAll<SVGGraphicsElement>(group ? '.doom-flank .toon' : '.film-roster .toon');
+        if (group) {
+          groupCast = Math.max(groupCast, roster.length);
+          const mask = group.querySelector('img[data-doom-figure]')!.getBoundingClientRect();
+          if (!inside(mask, stageBounds()) || controls.some(control => overlaps(mask, control))) problems.add('Mask exceeds the stage or overlaps controls');
+          scene.push(mask);
+        } else formation = Math.max(formation, roster.length);
+        for (const [index, shape] of [...roster].entries()) {
           const art = ink(shape);
-          if (!inside(art, shape.ownerSVGElement!.getBoundingClientRect()) || !inside(art, stageBounds()) || art.height < 25) problems.add('Formation has a clipped or tiny figure');
+          if (!inside(art, shape.ownerSVGElement!.getBoundingClientRect()) || !inside(art, stageBounds())) problems.add(`${group ? 'Group shot' : 'Formation'} clipped figure ${index + 1}`);
+          if (art.height < 25) problems.add(`${group ? 'Group shot' : 'Formation'} tiny figure ${index + 1}`);
           if (controls.some(control => overlaps(art, control)) || scene.some(other => overlaps(other, art))) problems.add('Formation overlaps itself or a control');
           scene.push(art);
         }
       };
       requestAnimationFrame(sample);
-      return () => ({ rounds: [...rounds], formation, problems: [...problems] });
+      return () => ({ rounds: [...rounds], formation, groupCast, problems: [...problems] });
     });
-    const headline = dialog.getByRole('heading', { name: 'See you when I see you in cinema', exact: true });
+    const headline = dialog.getByRole('heading', { name: 'See you in cinemas', exact: true });
     await expect(headline).toBeVisible({ timeout: 45000 });
     const audit = await observations.evaluate(read => read());
     expect(audit.rounds).toHaveLength(8);
     expect(audit.formation).toBe(24);
+    expect(audit.groupCast).toBe(24);
     expect(audit.problems).toEqual([]);
     const credit = dialog.getByText(/Not affiliated with Marvel Studios/);
     await expect(credit).toBeInViewport({ ratio: 1 });

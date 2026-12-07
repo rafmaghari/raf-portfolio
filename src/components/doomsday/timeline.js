@@ -2,7 +2,7 @@ import { rafChibi } from './raf-chibi';
 
 // Chibi art, cast positions and shot timings from the Doomsday v5 prototype.
 function chibi(o, compact = false){
-  const viewBox = compact ? (o.bigWings ? '-40 -8 200 172' : '0 -8 120 172') : '0 0 120 160';
+  const viewBox = !compact ? '0 0 120 160' : o.bigWings ? '-40 -8 200 172' : o.antman ? '0 -25 120 189' : '0 -8 120 172';
   const s=o.skin||'#f2c9a0', suit=o.suit||'#334', acc=o.acc||'#ccc', hair=o.hair||'#222';
   let back='',head='',over='';
   if(o.cape) back+=`<path d="M38 88 Q60 80 82 88 L92 150 Q60 158 28 150Z" fill="${o.cape}"/>`;
@@ -294,16 +294,25 @@ export function playCinematic(stage, onComplete) {
       stage.classList.add('doom-finale');
     }, t);
     T(() => cast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }), t + 1600);
+    const group = el('div', 'doom-group-shot');
     T(() => {
-      cast.replaceChildren(mask);
+      const heroes = [...roster.children];
+      const left = el('div', 'doom-flank');
+      const right = el('div', 'doom-flank');
+      left.append(...heroes.slice(0, 12));
+      right.append(...heroes.slice(12));
+      group.append(left, mask, right);
+      cast.replaceChildren(group);
       cast.getAnimations().forEach(animation => animation.cancel());
-      stage.classList.add('doom-solo');
+      stage.classList.add('doom-standoff');
       doFlash('#b8ffd6', .25, 900);
-      mask.animate([{ opacity: 0 }, { opacity: 1 }], {
+      group.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-out', fill: 'backwards' });
+      mask.animate([{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], {
         duration: 1500, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards',
       });
     }, t + 2400);
-    T(onComplete, t + 6200);
+    T(() => group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, fill: 'forwards' }), t + 5860);
+    T(() => { group.remove(); onComplete(); }, t + 6200);
   }
 
   run();
@@ -314,6 +323,6 @@ export function playCinematic(stage, onComplete) {
     clearTrip();
     $('chapter').textContent = '';
     $('bubble').textContent = '';
-    stage.classList.remove('cine', 'doom-finale', 'doom-solo');
+    stage.classList.remove('cine', 'doom-finale', 'doom-standoff');
   };
 }
