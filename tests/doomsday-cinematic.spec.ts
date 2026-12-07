@@ -13,6 +13,11 @@ test.use({ colorScheme: 'light', reducedMotion: 'no-preference' });
 
 test('plays all eight triptychs to the end card, then keeps Doom mode without autoplaying on reload', async ({ page }, testInfo) => {
   const errors: string[] = [];
+  const brandAssets = new Set<string>();
+  page.on('response', response => {
+    const path = new URL(response.url()).pathname;
+    if (response.ok() && path.startsWith('/doomsday/ccc/')) brandAssets.add(path);
+  });
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/', { waitUntil: 'networkidle' });
@@ -20,11 +25,16 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(cinematic(page)).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass('light');
   await expect(emblem(page)).toBeVisible();
+  expect(brandAssets.size).toBe(0);
 
   await emblem(page).click();
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
+  await expect(dialog.locator('[data-doom-raf] image')).toHaveCount(2);
+  await expect.poll(() => [...brandAssets].sort()).toEqual([
+    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/logo-bw-dark.svg',
+  ]);
   const triptych = dialog.locator('[data-doom-role="trip"]');
   const rounds = await triptych.evaluateHandle(element => {
     const groups = new Set<string>();

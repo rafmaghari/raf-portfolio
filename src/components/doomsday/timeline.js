@@ -1,3 +1,5 @@
+import { rafChibi } from './raf-chibi';
+
 // Chibi art, cast positions and shot timings from the Doomsday v5 prototype.
 function chibi(o){
   const s=o.skin||'#f2c9a0', suit=o.suit||'#334', acc=o.acc||'#ccc', hair=o.hair||'#222';
@@ -18,7 +20,6 @@ function chibi(o){
   if(o.emblem==='4') body+=`<circle cx="60" cy="106" r="9" fill="#fff"/><text x="60" y="111" font-size="13" font-weight="900" text-anchor="middle" fill="${suit}">4</text>`;
   if(o.emblem==='stripe') body+=`<path d="M38 100 L82 100 L82 108 L38 108Z" fill="${acc}"/>`;
   if(o.emblem==='wings') body+=`<path d="M40 98 L60 110 L80 98 L80 104 L60 116 L40 104Z" fill="${acc}"/>`;
-  if(o.emblem==='laptop') body+=`<rect x="44" y="104" width="32" height="18" rx="2" fill="#9aa4b2"/><circle cx="60" cy="113" r="2.5" fill="#fff"/>`;
   if(o.vest) body+=`<rect x="44" y="88" width="32" height="28" rx="6" fill="${o.vest}"/>`;
   // head
   const hy=50;
@@ -83,7 +84,6 @@ function chibi(o){
    Sam flies top-right; Thunderbolts lower-left; Wakanda + Shang-Chi lower-right;
    the X-Men form the front centre around Cyclops; Raf stands at the very front.
    x = % across, b = % up from the bottom, s = scale (smaller = further back). */
-const RAF={name:'Raf',o:{hairStyle:'short',hair:'#1b1b1b',suit:'#2b3a55',emblem:'laptop',glasses:true,skin:'#d9a77c'}};
 const BEATS=[
  {chapter:'X-Men',heroes:[
   {name:'Cyclops',power:'Optic blast',fx:'beam',bg:['#0a1840','#ff3b3b'],slot:{x:58,b:12,s:1.05},o:{hairStyle:'short',hair:'#5a3b22',suit:'#1d3a8a',belt:'#c6e23a',emblem:'x',acc:'#f5c542',visor:'#ff2b2b',noEyes:true}},
@@ -161,7 +161,8 @@ export function playCinematic(stage, onComplete) {
     return element;
   }
   function placeChar(options, slot, zIndex) {
-    const character = el('div', 'char', chibi(options) + '<div class="sh"></div>');
+    const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options)) + '<div class="sh"></div>');
+    if (options.raf) character.dataset.doomRaf = '';
     Object.assign(character.style, { left: slot.x + '%', bottom: slot.b + '%', transform: `scale(${slot.s})`, zIndex });
     cast.appendChild(character);
     return character;
@@ -244,7 +245,7 @@ export function playCinematic(stage, onComplete) {
   function run(){
     T(()=>stage.classList.add('cine'),50);
     // Raf walks to centre front (his slot), camera pushes in, bubble
-    const raf=placeChar(RAF.o,{x:50,b:7,s:1.2},200);
+    const raf=placeChar({raf:true},{x:50,b:14,s:1.2},200);
     raf.animate([{transform:'translateX(-60vw) scale(1.2)'},{transform:'scale(1.2)'}],{duration:1400,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});
     raf.animate([{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],{duration:280,iterations:5});
     T(()=>cam.animate([{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:900,easing:ease,fill:'forwards'}),1300);

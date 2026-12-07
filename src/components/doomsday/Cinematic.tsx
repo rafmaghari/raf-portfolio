@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { playCinematic } from "./timeline";
+import { rafLockup } from "./raf-chibi";
 import "./cinematic.css";
 
 export default function Cinematic({ onExit, focusExit }: { onExit: () => void; focusExit: () => void }) {
@@ -40,6 +41,7 @@ export default function Cinematic({ onExit, focusExit }: { onExit: () => void; f
       <div aria-hidden="true">
         <div className="bar t" /><div className="bar b" />
         <div data-doom-role="cam"><div className="sky" /><div className="floor" /><div className="spot" /><div data-doom-role="cast" /></div>
+        <svg className="raf-set-lockup" viewBox="72 498 676 85"><image href={rafLockup} width="820" height="760" /></svg>
         <div data-doom-role="chapter" />
         <div data-doom-role="trip" />
         <div data-doom-role="flash" />
