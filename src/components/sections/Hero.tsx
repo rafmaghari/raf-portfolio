@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useDoomsdayPlayback } from "@/components/doomsday-playback";
+import Battlefield from "@/components/doomsday/Battlefield";
 import ProfileControls from "@/components/ProfileControls";
 import type { Extra, ExtraState } from "@/components/ProfileExtras";
 
@@ -21,6 +22,7 @@ export default function Hero() {
   const toggleExtra = (key: Extra) => setExtras(current => ({...current, [key]: !current[key]}));
 
   return <section className="profile-hero" aria-labelledby="profile-title">
+    <Battlefield />
     <div className="profile-hero-inner">
       <button
         type="button"

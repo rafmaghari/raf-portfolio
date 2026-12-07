@@ -41,6 +41,23 @@
   position: relative; isolation: isolate; overflow: clip; color: #f2f8f3;
   background: radial-gradient(ellipse at 50% 40%, #244735, #101b17 57%, #080f0d);
 }
+.battlefield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.battlefield > div, .battlefield::after { position: absolute; inset: 0; }
+.battlefield-sky { background: url('/doomsday/battlefield-sky.svg') 50% 0 / max(100%, 900px) 100% no-repeat; }
+.battlefield-ridges { background: url('/doomsday/battlefield-ridges.svg') 50% 0 / max(100%, 1000px) 100% no-repeat; }
+.battlefield .battlefield-haze {
+  inset: 36% -8% 12%;
+  background: radial-gradient(ellipse at 50% 47%, #a1d1a738, transparent 47%),
+    radial-gradient(ellipse at 76% 74%, #b2c8ac40, transparent 42%),
+    radial-gradient(ellipse at 24% 68%, #a1c1ac2c, transparent 44%);
+}
+.battlefield .battlefield-ground { inset: 61% 0 0; background: url('/doomsday/battlefield-ground.svg') 50% 100% / max(100%, 920px) 100% no-repeat; }
+.battlefield::after {
+  content: "";
+  background: radial-gradient(ellipse at 50% 40%, transparent 32%, #050b0aed 113%),
+    linear-gradient(90deg, #081412b8, transparent 45%), linear-gradient(0deg, #0b1311b3, transparent 28%);
+}
+.doom .battlefield-sky { opacity: .84; }
 .profile-hero-inner {
   position: relative; max-width: 1600px; margin-inline: auto; min-height: max(590px, calc(100svh - 71px));
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 1.55fr) minmax(0, 1fr); gap: clamp(16px, 2vw, 32px);
@@ -99,6 +116,7 @@
   .profile-intro h1 { font-size: clamp(30px, 9vw, 46px); }
   .profile-role { margin-top: 8px; font-size: 15px; }
   .profile-copy { margin-top: 6px; font-size: 14px; }
+  .battlefield::after { background: linear-gradient(0deg, #080f0e 6%, #081210d9 37%, transparent 69%), radial-gradient(ellipse at 50% 25%, transparent 30%, #050b0ac9 116%); }
 }
 
 /* Portrait inventory */

@@ -7,6 +7,11 @@ const entry = '.doom-entry';
 test('Doom leads the hero without a portrait and the fixed nav stays clear', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
   const portraitRequests: string[] = [];
+  const art = new Set<string>();
+  page.on('response', response => {
+    const match = new URL(response.url()).pathname.match(/\/doomsday\/battlefield-(sky|ridges|ground)\.svg$/);
+    if (match && response.ok()) art.add(match[1]);
+  });
   page.on('request', request => {
     if (decodeURIComponent(request.url()).includes('/profile/raf.webp')) portraitRequests.push(request.url());
   });
@@ -18,6 +23,8 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
   await expect(section.getByRole('button', { name: 'Doomsday Play cinematic' })).toBeVisible();
   await expect(page.getByTestId('portrait')).toHaveCount(0);
   expect(portraitRequests).toEqual([]);
+  expect([...art].sort()).toEqual(['ground', 'ridges', 'sky']);
+  await expect(section.locator('.battlefield')).toHaveAttribute('aria-hidden', 'true');
   const layout = await section.evaluate((section, { identity, entry }) => ({
     profile: section.querySelector(identity)!.getBoundingClientRect().toJSON(),
     emblem: section.querySelector(entry)!.getBoundingClientRect().toJSON(),
