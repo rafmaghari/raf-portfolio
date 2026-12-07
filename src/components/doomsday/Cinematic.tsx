@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { playCinematic } from "./timeline";
+import "./cinematic.css";
+
+export default function Cinematic({ onExit, focusExit }: { onExit: () => void; focusExit: () => void }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const [take, setTake] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => playCinematic(stage.current!, () => setFinished(true)), [take]);
+  useEffect(() => {
+    if (finished) back.current?.focus();
+  }, [finished]);
+
+  return (
+    <div data-doomsday-stage ref={stage}>
+      <svg width="0" height="0" className="film-defs" aria-hidden="true">
+        <defs>
+          <radialGradient id="tShadeHead" cx="38%" cy="30%" r="75%">
+            <stop offset="0" stopColor="#fff" stopOpacity=".28" />
+            <stop offset=".55" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity=".22" />
+          </radialGradient>
+          <linearGradient id="tShadeBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity=".18" />
+            <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity=".3" />
+          </linearGradient>
+          <filter id="tOutline" x="-20%" y="-20%" width="140%" height="140%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d" />
+            <feFlood floodColor="#17141f" />
+            <feComposite in2="d" operator="in" result="o" />
+            <feMerge><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
+      <div aria-hidden="true">
+        <div className="bar t" /><div className="bar b" />
+        <div data-doom-role="cam"><div className="sky" /><div className="floor" /><div className="spot" /><div data-doom-role="cast" /></div>
+        <div data-doom-role="chapter" />
+        <div data-doom-role="trip" />
+        <div data-doom-role="flash" />
+        <div data-doom-role="bubble" />
+      </div>
+      {finished && (
+        <section className="end" aria-labelledby="doomsday-end-title">
+          <h2 id="doomsday-end-title">See you in Doomsday</h2>
+          <p>Avengers: Doomsday · in cinemas <time dateTime="2026-12-18">December 18, 2026</time></p>
+          <div className="end-actions">
+            <button ref={back} type="button" onClick={onExit}>Back to portfolio</button>
+            <button type="button" onClick={() => {
+              // Return to the persistent Exit control before unmounting the focused end card.
+              focusExit();
+              setFinished(false);
+              setTake(current => current + 1);
+            }}>Replay</button>
+          </div>
+          <p className="credit">Fan tribute by Raf Maghari. Not affiliated with Marvel Studios.</p>
+        </section>
+      )}
+    </div>
+  );
+}

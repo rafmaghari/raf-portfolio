@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const doomButton = (page: Page) => page.getByRole('button', { name: 'Doomsday mode', exact: true });
+const replayButton = (page: Page) => page.getByRole('button', { name: 'Replay Doomsday', exact: true });
+const cinematic = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cinematic' });
+
+async function screenshot(page: Page, name: string) {
+  if (process.env.DOOM_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.DOOM_SCREENSHOT_DIR}/${name}.png` });
+}
+
+test.use({ colorScheme: 'light', reducedMotion: 'no-preference' });
+
+test('plays all eight triptychs to the end card, then keeps Doom mode without autoplaying on reload', async ({ page }, testInfo) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('button', { name: 'Open inventory' })).toBeVisible();
+  await expect(cinematic(page)).toHaveCount(0);
+  await expect(page.locator('html')).toHaveClass('light');
+
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+
+  await doomButton(page).click();
+  const dialog = cinematic(page);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
+  const triptych = dialog.locator('[data-doom-role="trip"]');
+  const rounds = await triptych.evaluateHandle(element => {
+    const groups = new Set<string>();
+    new MutationObserver(() => {
+      if (element.childElementCount === 3) groups.add(element.textContent ?? '');
+    }).observe(element, { childList: true });
+    return groups;
+  });
+  await expect(triptych.getByText('Cyclops', { exact: true })).toBeVisible({ timeout: 7000 });
+  await expect.poll(() => triptych.locator('.panel').evaluateAll(panels =>
+    panels.length === 3 && panels.every(panel => getComputedStyle(panel).transform === 'none'),
+  )).toBe(true);
+  await screenshot(page, `cinematic-triptych-${testInfo.project.name}`);
+  const cast = dialog.locator('[data-doom-role="cast"] .char');
+  await expect(cast).toHaveCount(27, { timeout: 40000 });
+  await expect(cast.nth(25)).toHaveCSS('opacity', '1');
+  await screenshot(page, `cinematic-finale-${testInfo.project.name}`);
+  await expect(dialog.getByRole('heading', { name: 'See you in Doomsday' })).toBeVisible({ timeout: 8000 });
+  await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
+  expect(await rounds.evaluate(groups => groups.size)).toBe(8);
+  await expect(dialog.getByText(/December 18, 2026/)).toBeVisible();
+  await expect(dialog.getByText(/Not affiliated with Marvel Studios/)).toBeVisible();
+  await screenshot(page, `cinematic-end-${testInfo.project.name}`);
+  expect(errors).toEqual([]);
+
+  await dialog.getByRole('button', { name: 'Back to portfolio' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(doomButton(page)).toBeFocused();
+  await expect(replayButton(page)).toBeVisible();
+  await screenshot(page, `doom-live-${testInfo.project.name}`);
+  await page.reload();
+  await expect(replayButton(page)).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(doomButton(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Esc and Exit return focus and keep the Doom theme; only Replay restarts it in Doom mode', async ({ page }) => {
+  await page.goto('/');
+  await doomButton(page).click();
+  const dialog = cinematic(page);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(doomButton(page)).toBeFocused();
+  await doomButton(page).click();
+  await expect(dialog).toHaveCount(0);
+  await replayButton(page).click();
+  await dialog.getByRole('button', { name: 'Exit (Esc)' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(replayButton(page)).toBeFocused();
+  await expect(page.locator('html')).toHaveClass('doom');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(page.getByRole('button', { name: 'Open inventory' })).toBeVisible();
+  await expect(page.locator('html')).toHaveClass('dark');
+});

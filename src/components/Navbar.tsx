@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { SunIcon, MoonIcon } from "@heroicons/react/24/outline";
+import { useDoomsdayPlayback } from "./doomsday-playback";
 
 const themeOptions = [
   { value: "light", label: "Light theme", Icon: SunIcon },
@@ -14,6 +15,7 @@ const themeOptions = [
 const Navbar = () => {
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const playDoomsday = useDoomsdayPlayback();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ const Navbar = () => {
 
   return (
     <nav className="site-header sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9]/90 dark:bg-zinc-950/90 backdrop-blur-md">
-      <div className="site-header-inner max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      <div className="site-header-inner max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -70,7 +72,11 @@ const Navbar = () => {
                   aria-label={option.label}
                   title={option.label}
                   aria-pressed={resolvedTheme === option.value}
-                  onClick={() => setTheme(option.value)}
+                  onClick={event => {
+                    if (resolvedTheme === option.value && option.value === "doom") return;
+                    setTheme(option.value);
+                    if (option.value === "doom") playDoomsday(event.currentTarget);
+                  }}
                   className={`theme-option${option.value === "doom" ? " theme-option-doom" : ""}`}
                 >
                   {"Icon" in option ? <option.Icon className="h-4 w-4" aria-hidden="true" /> : <span className="theme-doom-icon" aria-hidden="true">☢</span>}

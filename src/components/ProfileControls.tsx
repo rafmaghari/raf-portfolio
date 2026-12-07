@@ -2,6 +2,7 @@
 
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import type { Extra, ExtraState } from "@/components/ProfileExtras";
+import { useDoomsdayPlayback } from "./doomsday-playback";
 
 type ControlKey = "glasses" | "cap" | "family" | Extra;
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; glasses: number; glassesName: string; cap: boolean; family: boolean; extras: ExtraState; onGlasses: () => void; onCap: () => void; onFamily: () => void; onExtra: (key: Extra) => void };
@@ -36,11 +37,16 @@ function ControlIcon({ name }: { name: ControlKey | "bag" }) {
 }
 
 export default function ProfileControls(props: Props) {
+  const playDoomsday = useDoomsdayPlayback();
   const active = (key: ControlKey) => key === "glasses" ? props.glasses !== 0 : key === "cap" ? props.cap : key === "family" ? props.family : props.extras[key];
   const toggle = (key: ControlKey) => key === "glasses" ? props.onGlasses() : key === "cap" ? props.onCap() : key === "family" ? props.onFamily() : props.onExtra(key);
   const equipped = controls.filter(item => active(item.key)).length;
   return <div className="inventory-anchor">
-    <button type="button" className="inventory-trigger" aria-label="Open inventory" onClick={() => props.onOpenChange(true)}><span className="inventory-trigger-icon"><ControlIcon name="bag" /></span><span><strong>Open inventory</strong><small>{equipped ? `${equipped} equipped` : "16 things to play with"}</small></span><span aria-hidden="true" className="inventory-trigger-arrow">↗</span></button>
+    <button type="button" className="inventory-trigger inventory-open-button" aria-label="Open inventory" onClick={() => props.onOpenChange(true)}><span className="inventory-trigger-icon"><ControlIcon name="bag" /></span><span><strong>Open inventory</strong><small>{equipped ? `${equipped} equipped` : "16 things to play with"}</small></span><span aria-hidden="true" className="inventory-trigger-arrow">↗</span></button>
+    <button type="button" className="inventory-trigger doom-replay" aria-label="Replay Doomsday" onClick={event => playDoomsday(event.currentTarget)}>
+      <span className="inventory-trigger-icon theme-doom-icon" aria-hidden="true">☢</span>
+      <span><strong>Replay Doomsday</strong><small className="doom-replay-motion">35 s cinematic</small><small className="doom-replay-still">Still frame · reduced motion</small></span>
+    </button>
     <Dialog open={props.open} onClose={() => props.onOpenChange(false)} className="inventory-dialog">
       <div data-testid="inventory-dismiss" className="inventory-dismiss" aria-hidden="true" onClick={() => props.onOpenChange(false)} />
       <div className="inventory-position"><DialogPanel className="inventory-panel">

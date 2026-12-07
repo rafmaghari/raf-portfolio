@@ -218,7 +218,7 @@
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-.doom .profile-hero-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: max(560px, calc(100svh - 79px)); padding-block: 66px clamp(100px, 22vh, 215px); }
+.doom .profile-hero-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: max(560px, calc(100svh - 71px)); padding-block: 66px clamp(100px, 22vh, 215px); }
 .doom .profile-intro h1 { font-size: clamp(44px, 5.9vw, 84px); line-height: .95; text-shadow: 0 3px 28px rgb(43 212 122 / .38); }
 .doom .profile-surname { display: block; color: var(--doom-accent); }
 .doom .profile-copy { max-width: 330px; color: rgb(var(--theme-zinc-300)); }
@@ -237,6 +237,12 @@
   background: rgb(var(--theme-zinc-950));
   box-shadow: 0 8px 26px rgb(43 212 122 / .18);
 }
+.inventory-trigger.doom-replay, .doom .inventory-open-button, .doom-replay .doom-replay-still { display: none; }
+.doom .inventory-trigger.doom-replay { display: flex; }
+@media (prefers-reduced-motion: reduce) {
+  .doom-replay .doom-replay-motion { display: none; }
+  .doom-replay .doom-replay-still { display: block; }
+}
 .doom .profile-bottom-nav { border: 1px solid rgb(var(--theme-zinc-700)); background: rgb(var(--theme-zinc-950)); }
 .doom .profile-hero button:focus-visible, .doom .profile-bottom-nav :focus-visible { outline-color: var(--doom-accent); }
 @media (min-width: 901px) { .doom .inventory-anchor { width: min(100%, 240px); } }
@@ -245,7 +251,7 @@
   .doom .doom-hero-scene::before { background-position: 77% center; background-size: auto 87%; }
 }
 @media (max-width: 600px) {
-  .doom .profile-hero-inner { min-height: max(620px, calc(100svh - 75px)); padding: 34px 24px 96px; justify-content: center; gap: 22px; }
+  .doom .profile-hero-inner { min-height: max(620px, calc(100svh - 67px)); padding: 34px 24px 96px; justify-content: center; gap: 22px; }
   .doom .doom-hero-badge { position: relative; inset: auto; }
   .doom .profile-intro h1 { font-size: clamp(38px, 11vw, 58px); }
   .doom .profile-surname { display: inline; }
@@ -254,6 +260,25 @@
   .doom .doom-hero-scene svg { inset-block-start: 2%; height: 88%; }
   .doom .doom-hero-scene path { stroke-width: 2px; opacity: .4; }
 }
+
+html:not(.doom) .doom-still-status { display: none; }
+
+/* The native modal is usable while the cinematic chunk is still loading. */
+.doomsday-player {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain;
+  background: #060b0a; color: #fff; color-scheme: dark;
+}
+.doomsday-player::backdrop { background: #060b0a; }
+body:has(.doomsday-player[open]) { overflow: hidden; }
+.doomsday-exit {
+  position: absolute; z-index: 2;
+  inset: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+  min-height: 44px; padding: 0 14px; border: 1px solid #718579; border-radius: 10px;
+  background: #080f0c; color: #f0fff5; font-size: 13px; font-weight: 600;
+}
+.doomsday-exit:focus-visible { outline: 2px solid var(--doom-accent, #2bd47a); outline-offset: 3px; }
+.doomsday-player-status { display: grid; place-content: center; height: 100%; text-align: center; padding: 24px; }
 
 @layer base {
   body {
