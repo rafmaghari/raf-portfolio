@@ -31,9 +31,10 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
-  await expect(dialog.locator('[data-doom-raf] image')).toHaveCount(2);
+  await expect(dialog.locator('[data-doom-raf="talk"] img')).toHaveCount(3);
   await expect.poll(() => [...brandAssets].sort()).toEqual([
-    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/logo-bw-dark.svg',
+    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/raf-surprised.webp',
+    '/doomsday/ccc/raf-talk.webp', '/doomsday/ccc/raf-wink.webp',
   ]);
   const landscape = dialog.locator('[data-doom-role="landscape"]');
   await expect(landscape).toBeVisible();
@@ -69,6 +70,9 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(cast.nth(25)).toHaveCSS('opacity', '1');
   expect(await landscape.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
   await screenshot(page, `cinematic-finale-${testInfo.project.name}`);
+  await expect(dialog.locator('.doom-encounter [data-doom-raf="surprised"] [data-raf-pose="surprised"]')).toHaveCSS('opacity', '1');
+  await expect(dialog.locator('.doom-encounter [data-doom-raf="wink"] [data-raf-pose="wink"]')).toHaveCSS('opacity', '1');
+  await screenshot(page, `cinematic-encounter-${testInfo.project.name}`);
   await expect(dialog.getByRole('heading', { name: 'See you in Doomsday' })).toBeVisible({ timeout: 8000 });
   await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
   expect(await rounds.evaluate(groups => groups.size)).toBe(8);

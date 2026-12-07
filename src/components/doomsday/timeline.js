@@ -162,7 +162,7 @@ export function playCinematic(stage, onComplete) {
   }
   function placeChar(options, slot, zIndex) {
     const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options)) + '<div class="sh"></div>');
-    if (options.raf) character.dataset.doomRaf = '';
+    if (options.raf) character.dataset.doomRaf = 'talk';
     Object.assign(character.style, { left: slot.x + '%', bottom: slot.b + '%', transform: `scale(${slot.s})`, zIndex });
     cast.appendChild(character);
     return character;
@@ -270,6 +270,27 @@ export function playCinematic(stage, onComplete) {
       d.animate([{transform:'translateY(80px) scale(2.5)',opacity:0,filter:'drop-shadow(0 0 0 #3ff0c0)'},{transform:'scale(2.5)',opacity:1,filter:'drop-shadow(0 0 40px #3ff0c0)'}],{duration:1600,easing:'ease-out',fill:'forwards'});
       const lk=placeChar(LOKI.o,{x:50,b:30,s:.55},6);lk.animate([{opacity:0},{opacity:0,offset:.6},{opacity:.7}],{duration:2600,fill:'forwards'});
       [...cast.children].forEach(c=>{if(c!==d&&c!==lk&&c!==bolts)c.animate([{filter:'none'},{filter:'drop-shadow(0 0 8px #5ab4ff88)'}],{duration:800,fill:'forwards'})});
+      // One clear reaction shot after the formation reveal, with both characters on the same ground plane.
+      T(() => {
+        stage.classList.add('doom-encounter');
+        [...cast.querySelectorAll('.char')].filter(c => c !== raf && c !== d).forEach(c => {
+          c.animate([{opacity: getComputedStyle(c).opacity}, {opacity: .18}], {duration: 440, fill: 'forwards'});
+        });
+        const move = (character, side, scale) => {
+          const before = character.getBoundingClientRect();
+          character.getAnimations().forEach(animation => animation.cancel());
+          Object.assign(character.style, { left: `calc(50% ${side} clamp(48px, 10vw, 152px))`, bottom: '14%', transform: `scale(${scale})`, zIndex: 201 });
+          const after = character.getBoundingClientRect();
+          character.animate([
+            {translate: `${before.x + before.width/2 - after.x - after.width/2}px ${before.bottom - after.bottom}px`, scale: before.width / after.width},
+            {translate: '0 0', scale: 1},
+          ], {duration: 620, easing: ease});
+        };
+        move(raf, '-', 1.28);
+        move(d, '+', 1.85);
+        raf.dataset.doomRaf = 'surprised';
+        T(() => { raf.dataset.doomRaf = 'wink'; }, 820);
+      }, 1840);
     },t+800);
     t+=4600;
     T(onComplete,t);
@@ -283,6 +304,6 @@ export function playCinematic(stage, onComplete) {
     clearTrip();
     $('chapter').textContent = '';
     $('bubble').textContent = '';
-    stage.classList.remove('cine', 'doom-arrives');
+    stage.classList.remove('cine', 'doom-arrives', 'doom-encounter');
   };
 }
