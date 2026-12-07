@@ -33,13 +33,13 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9]/90 dark:bg-zinc-950/90 backdrop-blur-md">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+    <nav className="site-header sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9]/90 dark:bg-zinc-950/90 backdrop-blur-md">
+      <div className="site-header-inner max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             aria-label="Raf Maghari, home"
-            className="text-zinc-900 dark:text-white [--rm-cutout:#fafaf9] dark:[--rm-cutout:#18181b]"
+            className="site-header-mark text-zinc-900 dark:text-white [--rm-cutout:#fafaf9] dark:[--rm-cutout:#18181b]"
           >
             <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
               <rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" />

@@ -33,7 +33,20 @@ export default function Hero() {
     {!extras.night && <svg className="profile-day-sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="21" fill="#dcaf6b"/><g stroke="#dcaf6b" strokeWidth="4" strokeLinecap="round"><path d="M50 5v13M50 82v13M5 50h13M82 50h13M18 18l9 9M73 73l9 9M82 18l-9 9M27 73l-9 9"/></g></svg>}
     <NightSky enabled={extras.night} />
     <div className="profile-hero-inner">
-      <div className="profile-intro"><p>Hi, I&apos;m</p><h1 id="profile-title">Raf Maghari<span>.</span></h1><p className="profile-role">Developer, maker &amp; family man.</p><p className="profile-copy">I build thoughtful digital things, with a little curiosity and a lot of coffee.</p><a href="#about" className="profile-discover">More about me <span aria-hidden="true">↓</span></a></div>
+      <div className="doom-hero-scene" aria-hidden="true">
+        <svg viewBox="0 0 1000 520" preserveAspectRatio="none">
+          <path d="M112 25 L64 200 L118 213 L61 486" />
+          <path d="M852 34 L915 210 L861 222 L923 507" />
+        </svg>
+      </div>
+      <p className="doom-hero-badge">Doomsday mode</p>
+      <div className="profile-intro">
+        <p>Hi, I&apos;m</p>
+        <h1 id="profile-title">Raf <span className="profile-surname">Maghari.</span></h1>
+        <p className="profile-role">Developer, maker &amp; family man.</p>
+        <p className="profile-copy"><span className="profile-copy-default">I build thoughtful digital things, with a little curiosity and a lot of coffee.</span><span className="doom-hero-copy">I build thoughtful digital things — even at the end of the world.</span></p>
+        <a href="#about" className="profile-discover">More about me <span aria-hidden="true">↓</span></a>
+      </div>
       <div className={`profile-stage${family ? " is-family" : ""}`} aria-label="Interactive portrait of Raf">
         <AnimatePresence>{family && <motion.div data-testid="family-backdrop" className="family-backdrop" initial={{opacity: 0, scale: reduced ? 1 : .97}} animate={{opacity: .24, scale: 1}} exit={{opacity: 0}} transition={reduced ? {duration: 0} : {duration: .5, delay: .25}}><Image src="/profile/family.webp" alt="" fill sizes="800px" /></motion.div>}</AnimatePresence>
         <AnimatePresence>{family && ["abey", "piyang", "sigi-boy"].map((name, index) => <motion.div key={name} className={`family-person family-${name}`} initial={{ opacity: 0, scale: reduced ? 1 : .94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduced ? 1 : .96 }} transition={reduced ? { duration: 0 } : { duration: .35, delay: index * .08 }}><Image src={`/profile/${name}.webp`} alt="" fill sizes="300px" /></motion.div>)}</AnimatePresence>
