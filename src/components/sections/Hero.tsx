@@ -36,6 +36,7 @@ export default function Hero() {
         <span id="doom-entry-action" className="doom-entry-action"><span className="doom-entry-motion">Play cinematic</span><span className="doom-entry-still">Show still frame</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 7 5-7 5z" /></svg></span>
         <span id="doom-entry-status" className="doom-entry-status"><span className="doom-entry-inactive">Fan tribute</span><span className="doom-hero-badge">Doomsday mode</span></span>
       </button>
+      <div className="doom-retired-figure" aria-hidden="true"><span className="doom-retired-mask" /></div>
       <div className="profile-identity">
         <div className="profile-intro">
           <p>Hi, I&apos;m</p>

@@ -2,16 +2,23 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { DOOM_RETIRE_THEME, DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, TAKEOVER_OPT_OUT } from "./doomsday/intro";
+import { DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, TAKEOVER_OPT_OUT } from "./doomsday/intro";
 import { useDoomsdaySound } from "./doomsday/useDoomsdaySound";
 import Takeover from "./doomsday/Takeover";
 
-const PlaybackContext = createContext<(trigger: HTMLElement, entry?: "film" | "takeover") => void>(() => {});
+type Entry = "film" | "takeover" | "inventory";
+const PlaybackContext = createContext<(trigger: HTMLElement, entry?: Entry) => void>(() => {});
 type Session = { trigger: HTMLElement | null };
 type FilmProps = { onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void; automatic: boolean };
 
 export function useDoomsdayPlayback() {
   return useContext(PlaybackContext);
+}
+
+function focusPortfolio(trigger: HTMLElement | null, inSeason: string) {
+  const fallback = document.documentElement.hasAttribute("data-doom-retired") ? ".inventory-open-button" : inSeason;
+  const target = trigger?.getClientRects().length ? trigger : document.querySelector<HTMLElement>(fallback);
+  target?.focus({ preventScroll: true });
 }
 
 function optOutOfTakeover() {
@@ -38,7 +45,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     if (restoreFocusTo.current === undefined || page.current?.inert) return;
     const trigger = restoreFocusTo.current;
     restoreFocusTo.current = undefined;
-    (trigger ?? document.querySelector<HTMLElement>(".doom-entry"))?.focus({ preventScroll: true });
+    focusPortfolio(trigger, ".doom-entry");
   }, []);
   const { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut } = useDoomsdaySound();
   const settle = useCallback(() => {
@@ -65,16 +72,13 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     root.dataset.doomRetired = "";
     if (root.dataset.doomIntro === "taking") {
       stop();
+      restoreFocusTo.current = null;
       setTaking(null);
     }
     delete root.dataset.doomIntro;
     delete root.dataset.doomOpening;
-    if (DOOM_RETIRE_THEME) {
-      root.dataset.doomThemeRetired = "";
-      if (root.classList.contains("doom")) setTheme("system");
-    }
     return true;
-  }, [setTheme, stop]);
+  }, [stop]);
   useEffect(() => {
     let timer: number;
     const schedule = () => {
@@ -161,14 +165,16 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     setTaking(null);
     setSession(taking);
   }, [retireIfDue, skip, taking]);
-  const play = useCallback((button: HTMLElement, entry: "film" | "takeover" = "film") => {
-    if (retireIfDue() && (entry === "takeover" || DOOM_RETIRE_THEME)) return;
+  const play = useCallback((button: HTMLElement, entry: Entry = "film") => {
+    if (retireIfDue() !== (entry === "inventory")) return;
     settle();
     setTaking(null);
     setStill(false);
     if (entry === "takeover") beginTakeover(button);
-    else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStill(true);
-    else {
+    else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStill(true);
+      if (entry === "inventory") focusPortfolio(button, ".doom-entry");
+    } else {
       start("film");
       setSession({ trigger: button });
     }
@@ -222,9 +228,7 @@ function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFil
     exit.current?.focus();
     return () => {
       element.close();
-      const trigger = session.trigger;
-      if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
-      else document.querySelector<HTMLElement>(".doom-replay")?.focus({ preventScroll: true });
+      focusPortfolio(session.trigger, ".doom-replay");
     };
   }, [session, settle]);
 

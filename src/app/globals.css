@@ -147,6 +147,28 @@
 .inventory-heading h2 span { color: #737373; }
 .inventory-close { width: 44px; height: 44px; border: 1px solid #a3a3a3; border-radius: 50%; font-size: 23px; line-height: 1; }
 .inventory-description { margin: 10px 0 16px; color: #525252; font-size: 12px; }
+.inventory-doom {
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px; padding: 6px; border-radius: 12px; border: 1px solid #42674e;
+  background: #10231a; color: #f1fbf4;
+}
+.inventory-doom-theme {
+  flex: 1; display: flex; align-items: center; gap: 8px; text-align: left;
+  min-width: 0; min-height: 44px; border-radius: 8px; padding: 2px 6px;
+}
+.inventory-doom-icon {
+  display: grid; place-items: center; border-radius: 8px; flex: 0 0 32px; height: 32px;
+  background: #213f2d; color: #a5edb9; font-size: 20px;
+}
+.inventory-doom-theme strong, .inventory-doom-theme small { display: block; }
+.inventory-doom-theme strong { font-size: 13px; }
+.inventory-doom-theme small { color: #b9cebf; font-size: 11px; line-height: 1.2; }
+.inventory-doom-theme[aria-pressed=true] .inventory-doom-icon { background: #a5edb9; color: #10231a; }
+.inventory-doom-replay {
+  flex-shrink: 0; min-height: 44px; padding-inline: 10px; border-radius: 8px; border: 1px solid #63916f;
+  background: #1d3527; color: #f1fbf4; font-size: 12px; font-weight: 700;
+}
+.inventory-doom button:focus-visible { outline: 2px solid #a5edb9; outline-offset: 2px; }
 .inventory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .inventory-slot { position: relative; min-width: 0; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 3px; border: 1px solid #a3a3a3; border-radius: 12px; color: #171717; background: #fff; text-align: center; }
 .inventory-slot.rarity-1 { border-style: double; border-width: 3px; }
@@ -203,14 +225,15 @@
   .inventory-slot-state { font-size: 8px; }
 }
 
-/* The figure is the primary action, with no card between it and the scene. */
-.doom-entry {
+/* The mask remains as a purely decorative figure after the entry moves to the inventory. */
+.doom-entry, .doom-retired-figure {
   --entry-green: #91ffb5;
   grid-area: 1 / 2; position: relative; isolation: isolate;
   display: grid; justify-items: center; justify-self: center; width: 100%; max-width: 520px;
   text-align: center; color: #f3fff6; border-radius: 14px; padding: 10px 0;
 }
-.doom-entry-mask {
+.doom-retired-figure { display: none; pointer-events: none; }
+:is(.doom-entry-mask, .doom-retired-mask) {
   width: min(100%, 460px); aspect-ratio: 1.08;
   background: url('/doomsday/mask.svg') center / contain no-repeat;
   filter: drop-shadow(0 16px 27px #020805a6) drop-shadow(0 0 24px #5bef8b39);
@@ -228,7 +251,7 @@
   .profile-hero { --battlefield-play-state: paused; }
   .profile-hero[data-battlefield-active] { --battlefield-play-state: running; }
   body:has(.doom-takeover, .doomsday-player[open], .inventory-dialog) .profile-hero { --battlefield-play-state: paused; }
-  .doom-entry-mask {
+  :is(.doom-entry-mask, .doom-retired-mask) {
     animation: doom-mask-reveal 920ms cubic-bezier(.23, 1, .32, 1) both, doom-mask-breathe 7.5s 2.4s ease-in-out infinite;
     animation-play-state: var(--battlefield-play-state);
   }
@@ -262,8 +285,8 @@
   .doom-entry-still { display: inline; }
 }
 @media (max-width: 800px) {
-  .doom-entry { grid-area: 1 / 1; padding-block: 4px; }
-  .doom-entry-mask { width: min(68vw, 360px); }
+  .doom-entry, .doom-retired-figure { grid-area: 1 / 1; padding-block: 4px; }
+  :is(.doom-entry-mask, .doom-retired-mask) { width: min(68vw, 360px); }
   .doom-entry-action { margin-top: 10px; }
 }
 .doom .site-header { background: rgb(var(--theme-zinc-950) / .94); }

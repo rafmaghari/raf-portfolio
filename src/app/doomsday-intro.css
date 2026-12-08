@@ -3,10 +3,12 @@
 /* Switch hero compositions only while the automatic top-layer player covers the page. */
 body:has(.doomsday-player[data-doom-automatic][open]) .doom-page { display: none; }
 .doom-legacy-sun, .doom-legacy-stage, .doom-intro-skip { display: none; }
-[data-doom-theme-retired] .theme-option-doom { display: none; }
+[data-doom-retired] :is(.theme-option-doom, .doom-entry) { display: none; }
+[data-doom-retired].doom .doom-retired-figure { display: grid; }
+[data-doom-retired] .inventory-doom { display: flex; }
 :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero { background: #eee9df; color: #171717; }
 .dark:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero { background: #18181b; color: #fafaf9; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .battlefield, :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-entry { display: none; }
+:is([data-doom-opening], [data-doom-retired]):not(.doom) .battlefield, [data-doom-opening]:not(.doom) .doom-entry { display: none; }
 :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-sun { display: block; position: absolute; width: 58px; right: 4%; top: 18px; opacity: .5; pointer-events: none; }
 :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero-inner {
   max-width: 1440px; min-height: 690px; padding: 70px 6%;
