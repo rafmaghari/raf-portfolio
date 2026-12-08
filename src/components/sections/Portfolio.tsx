@@ -2,6 +2,7 @@
 
 import config from "@/config.json";
 import ProjectCarousel from "@/components/ProjectCarousel";
+import Cameo from "@/components/doomsday/Cameo";
 import styles from "./Portfolio.module.css";
 
 export default function Portfolio() {
@@ -10,6 +11,7 @@ export default function Portfolio() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <p className="section-label text-center">Selected work</p>
         <h2 className="heading-secondary mb-10 text-center sm:mb-14">{config.portfolio.title}</h2>
+        <Cameo character="thor" />
       </div>
       <ProjectCarousel projects={config.portfolio.projects} label={config.portfolio.title} />
     </section>

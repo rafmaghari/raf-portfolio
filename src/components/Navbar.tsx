@@ -3,10 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import ThemeSwitch from "./ThemeSwitch";
-import { useBaseTheme } from "./doomsday-playback";
+import Cameo from "./doomsday/Cameo";
+import { useBaseTheme, useDoomsdayPlayback } from "./doomsday-playback";
 
 const Navbar = () => {
   const chooseTheme = useBaseTheme();
+  const playDoomsday = useDoomsdayPlayback();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navigation = [
@@ -36,7 +38,7 @@ const Navbar = () => {
           </Link>
 
           <div className="flex items-center gap-2 md:gap-6 lg:gap-8">
-            <div className="hidden md:flex items-center gap-5 lg:gap-8">
+            <div className="hidden md:flex items-center gap-3 lg:gap-8">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
@@ -47,7 +49,10 @@ const Navbar = () => {
                 </Link>
               ))}
             </div>
-            <ThemeSwitch onChoose={chooseTheme} />
+            <div className="flex items-center">
+              <ThemeSwitch onChoose={chooseTheme} onDoom={button => playDoomsday(button, "takeover")} />
+              <Cameo character="loki" />
+            </div>
             <button
               type="button"
               className="md:hidden min-h-[44px] min-w-[44px] p-2 rounded-lg text-zinc-700 dark:text-zinc-300"

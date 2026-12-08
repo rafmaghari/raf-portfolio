@@ -37,7 +37,7 @@ test('the sun/moon pill works before hydration without arming the takeover again
   await page.route('**/_next/static/**.js', route => route.abort());
   await page.goto('/');
   const group = page.getByRole('group', { name: 'Site theme' });
-  await expect(group.getByRole('button')).toHaveCount(2);
+  await expect(group.getByRole('button')).toHaveCount(3);
   await group.getByRole('button', { name: 'Dark theme' }).click();
   await expect(page.locator('html')).toHaveClass('dark');
   await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'cancelled');

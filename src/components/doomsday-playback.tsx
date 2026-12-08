@@ -204,7 +204,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
 
   return (
     <PlaybackContext.Provider value={play}>
-      <div className="doom-page" ref={page} inert={!!taking} aria-hidden={taking ? true : undefined}>
+      <div className="doom-page" ref={page} inert={!!taking} aria-hidden={taking ? true : undefined} data-doom-busy={taking || session ? "" : undefined}>
         <BaseThemeContext.Provider value={chooseBaseTheme}>{children}</BaseThemeContext.Provider>
       </div>
       <audio ref={media} preload="none" onLoadedMetadata={align} data-doom-audio hidden />

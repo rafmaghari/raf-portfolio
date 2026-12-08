@@ -1,0 +1,98 @@
+[data-doom-cameo] {
+  display: none;
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  pointer-events: none;
+  inline-size: var(--cameo-lane, 80px);
+  block-size: var(--cameo-height, 74px);
+}
+
+/* PRT09 visibility policy: change :root.doom to :root to enable every theme. */
+:root.doom [data-doom-cameo] { display: block; }
+:root[data-doom-retired] [data-doom-cameo="loki"] { display: none; }
+
+.doom-cameo-art {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+}
+[data-doom-cameo][data-seen] > .doom-cameo-art { background-image: var(--cameo-svg); }
+.doom-cameo-heading { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+[data-doom-cameo="loki"] {
+  --cameo-lane: clamp(36px, 11vw, 51px);
+  --cameo-height: 48px;
+  margin-inline-start: 2px;
+  --cameo-motion: cameo-point;
+}
+[data-doom-cameo="shuri"] {
+  --cameo-lane: 83px;
+  --cameo-height: 68px;
+  --cameo-motion: cameo-lean;
+  margin: -18px max(10px, 7%) 0 auto;
+}
+[data-doom-cameo="shuri"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 4px 0;
+  height: 1px;
+  background: #a888df86;
+}
+[data-doom-cameo="thor"] {
+  --cameo-lane: min(46vw, 210px);
+  --cameo-height: 74px;
+  --cameo-motion: cameo-flight;
+  margin-inline: auto;
+  margin-top: -16px;
+  margin-bottom: 12px;
+}
+[data-doom-cameo="thor"] .doom-cameo-art {
+  inset-inline-start: auto;
+  inset-inline-end: 16%;
+  width: 62px;
+  transform: rotate(24deg);
+}
+[data-doom-cameo="thor"]::before {
+  content: "";
+  position: absolute;
+  inset: 55% 44% auto 6%;
+  border-top: 1px solid #acd3f28a;
+  border-radius: 75%;
+  height: 30%;
+  transform: rotate(-12deg);
+}
+[data-doom-cameo="the-thing"], [data-doom-cameo="invisible-woman"] {
+  grid-column: 1 / -1;
+  margin: -12px 14px -40px auto;
+  --cameo-height: 66px;
+}
+[data-doom-cameo="the-thing"] { --cameo-motion: cameo-peek; }
+[data-doom-cameo="invisible-woman"] { --cameo-motion: cameo-shield; }
+[data-doom-cameo="invisible-woman"] .doom-cameo-art { inset: 4px 6px 0; }
+[data-doom-cameo="namor"] {
+  --cameo-lane: 52px;
+  --cameo-height: 68px;
+  --cameo-motion: cameo-land;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-doom-cameo][data-seen] > .doom-cameo-art {
+    animation: var(--cameo-motion) 380ms cubic-bezier(.23, 1, .32, 1) both;
+  }
+  [data-doom-cameo="thor"][data-seen] > .doom-cameo-art { animation-duration: 620ms; }
+  [data-doom-busy] [data-doom-cameo] > .doom-cameo-art { animation-play-state: paused; }
+}
+
+@keyframes cameo-point { from { transform: translateX(4px) rotate(7deg); } }
+@keyframes cameo-lean { from { transform: translateY(4px) rotate(7deg); opacity: .7; } }
+@keyframes cameo-flight {
+  from { transform: translate(-64%, 12%) rotate(37deg); opacity: .6; }
+  to { transform: rotate(24deg); }
+}
+@keyframes cameo-peek { from { transform: translateY(6px); opacity: .55; } }
+@keyframes cameo-shield { from { transform: scale(.92) rotate(-8deg); opacity: .7; } }
+@keyframes cameo-land {
+  0% { transform: translateY(-5px) rotate(-8deg); }
+  75% { transform: translateY(1px); }
+}

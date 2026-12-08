@@ -18,7 +18,7 @@ test('Doom mode is opt-in, persisted and can be switched back to light or dark',
   const themes = page.getByRole('group', { name: 'Site theme' });
   const light = themes.getByRole('button', { name: 'Light theme' });
   const dark = themes.getByRole('button', { name: 'Dark theme' });
-  await expect(themes.getByRole('button')).toHaveCount(2);
+  await expect(themes.getByRole('button')).toHaveCount(3);
   await expect(light).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('img', { name: 'Raf Maghari smiling' })).toBeVisible();
   await inventoryButton(page).click();

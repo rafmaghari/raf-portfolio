@@ -117,13 +117,17 @@ test('a saved Doom theme survives the cutoff but its Replay is hidden from first
   await expect(bag(page)).toBeVisible();
 });
 
-test('an open tab hides Replay as the cutoff passes without changing the saved Doom theme', async ({ page }) => {
+test('an open tab hides Replay and the pill shortcut at cutoff without changing saved Doom', async ({ page }) => {
   await savedDoom(page);
   await page.clock.install({ time: before });
   await page.goto('/');
+  const shortcut = page.getByRole('button', { name: 'Start Doomsday', exact: true });
   await expect(replay(page)).toBeVisible();
+  await expect(shortcut).toBeVisible();
   await page.clock.fastForward(61_000);
   await expect(replay(page)).toBeHidden();
+  await expect(shortcut).toBeHidden();
+  await expect(page.locator('[data-doom-cameo="loki"]')).toBeHidden();
   await expect(page.locator('html')).toHaveClass('doom');
   await expect(choice(page)).toBeHidden();
   await expect(bag(page)).toBeVisible();

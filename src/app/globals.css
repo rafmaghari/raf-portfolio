@@ -27,9 +27,11 @@
 .theme-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 .theme-option[aria-pressed="true"] { @apply bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950; }
 .theme-option:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-.theme-doom-icon { font: 19px/1 system-ui, sans-serif; }
+[data-doom-retired] .theme-doom-start { display: none; }
+.theme-doom-start:disabled { opacity: .55; }
+.theme-doom-start:not(:disabled) { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
-  .theme-option[aria-pressed="false"]:hover { @apply bg-zinc-100 dark:bg-zinc-900; }
+  .theme-option:not([aria-pressed="true"], :disabled):hover { @apply bg-zinc-100 dark:bg-zinc-900; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .theme-option { transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms ease; }
