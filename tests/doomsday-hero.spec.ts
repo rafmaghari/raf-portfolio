@@ -1,11 +1,12 @@
-import { expect, test } from './doomsday-season';
+import { expect, playInventoryFilm, test } from './doomsday-season';
 
 const hero = '.profile-hero';
 const identity = '.profile-identity';
-const entry = '.doom-entry';
+const figure = '.doom-hero-figure';
 
 test('Doom leads the hero without a portrait and the fixed nav stays clear', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
   const portraitRequests: string[] = [];
   const art = new Set<string>();
   page.on('response', response => {
@@ -20,19 +21,20 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
   const section = page.locator(hero);
   await expect(section.getByRole('heading', { name: 'Raf Maghari.' })).toBeVisible();
   await expect(section.getByRole('button', { name: 'Open inventory' })).toBeVisible();
-  await expect(section.getByRole('button', { name: 'Doomsday Play cinematic' })).toBeVisible();
+  await expect(section.locator(figure)).toHaveAttribute('aria-hidden', 'true');
+  await expect(section.getByRole('button', { name: 'Replay Doomsday' })).toBeVisible();
   await expect(page.getByTestId('portrait')).toHaveCount(0);
   expect(portraitRequests).toEqual([]);
   expect([...art].sort()).toEqual(['ground', 'ridges', 'sky']);
   await expect(section.locator('.battlefield')).toHaveAttribute('aria-hidden', 'true');
-  const layout = await section.evaluate((section, { identity, entry }) => ({
+  const layout = await section.evaluate((section, { identity, figure }) => ({
     profile: section.querySelector(identity)!.getBoundingClientRect().toJSON(),
-    emblem: section.querySelector(entry)!.getBoundingClientRect().toJSON(),
-    action: section.querySelector('.doom-entry-action')!.getBoundingClientRect().toJSON(),
+    emblem: section.querySelector(figure)!.getBoundingClientRect().toJSON(),
+    action: section.querySelector('.doom-replay')!.getBoundingClientRect().toJSON(),
     bag: section.querySelector('.inventory-open-button')!.getBoundingClientRect().toJSON(),
     quickNavTop: document.querySelector('.profile-bottom-nav')!.getBoundingClientRect().top,
     overflow: document.documentElement.scrollWidth > innerWidth,
-  }), { identity, entry });
+  }), { identity, figure });
   const { width, height } = info.project.use.viewport!;
   expect(layout.emblem.x + layout.emblem.width / 2).toBeCloseTo(width / 2, 0);
   if (width <= 800) {
@@ -48,8 +50,12 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
 test('battlefield motion pauses off-screen and during playback', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  const bag = page.getByRole('button', { name: 'Open inventory' });
+  await bag.click();
+  await page.getByRole('button', { name: 'Doom mode' }).click();
+  await page.keyboard.press('Escape');
   const haze = page.locator('.battlefield-haze');
-  const mask = page.locator('.doom-entry-mask');
+  const mask = page.locator('.doom-hero-mask');
   await expect(haze).toHaveCSS('animation-play-state', 'running');
   await expect(mask).toHaveCSS('animation-name', 'doom-mask-reveal, doom-mask-breathe');
   await expect(mask).toHaveCSS('animation-play-state', 'running');
@@ -58,27 +64,25 @@ test('battlefield motion pauses off-screen and during playback', async ({ page }
   await expect(mask).toHaveCSS('animation-play-state', 'paused');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(haze).toHaveCSS('animation-play-state', 'running');
-  await page.getByRole('button', { name: 'Doomsday Play cinematic' }).click();
+  await playInventoryFilm(page);
   await expect(page.getByRole('dialog', { name: 'Doomsday cinematic' })).toBeVisible();
   await expect(haze).toHaveCSS('animation-play-state', 'paused');
   await page.keyboard.press('Escape');
   await expect(haze).toHaveCSS('animation-play-state', 'running');
 });
 
-test('with reduced motion, the emblem opens the still without a film', async ({ page }, info) => {
+test('with reduced motion, inventory Replay opens the still without a film', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
-  const button = page.getByRole('button', { name: 'Doomsday Show still frame' });
-  await expect(button).toBeVisible();
-  for (const layer of ['.doom-entry-mask', '.battlefield-haze', '.battlefield-ridges', '.battlefield-storm-light', '.battlefield-embers g']) {
+  for (const layer of ['.doom-hero-mask', '.battlefield-haze', '.battlefield-ridges', '.battlefield-storm-light', '.battlefield-embers g']) {
     await expect(page.locator(layer).first()).toHaveCSS('animation-name', 'none');
   }
   await expect(page.locator(identity)).toHaveCSS('transform', 'none');
   await expect(page.locator('html')).toHaveClass('light');
-  await button.click();
+  await playInventoryFilm(page);
   await expect(page.locator('html')).toHaveClass('doom');
   await expect(page.getByText('Reduced motion is on. Showing the Doomsday still.')).toHaveCount(1);
-  await expect(page.locator('.doom-entry-mask')).toBeVisible();
+  await expect(page.locator('.doom-hero-mask')).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Doomsday cinematic' })).toHaveCount(0);
   if (process.env.DOOM_SCREENSHOT_DIR) {
     await page.evaluate(() => document.fonts.ready);

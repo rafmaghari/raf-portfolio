@@ -63,7 +63,7 @@ export function useDoomsdaySound() {
         if (cue.current) play(audio);
       })
       .catch(() => {})
-      .finally(() => { pending.current = null; });
+      .finally(() => { if (pending.current === controller) pending.current = null; });
   }, [align, play]);
   const cueFilm = useCallback(() => {
     cue.current = { offset: SCORE_FILM_OFFSET_SECONDS, at: performance.now() };
@@ -89,7 +89,11 @@ export function useDoomsdaySound() {
     };
     fadeFrame.current = requestAnimationFrame(tick);
   }, []);
-  const stop = useCallback(() => {
+  const stop = useCallback((abortLoad = false) => {
+    if (abortLoad) {
+      pending.current?.abort();
+      pending.current = null;
+    }
     cue.current = null;
     cancelAnimationFrame(fadeFrame.current);
     media.current?.pause();

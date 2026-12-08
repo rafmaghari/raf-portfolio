@@ -54,7 +54,7 @@ test('after cutoff inventory Doom mode switches theme silently; Replay opens the
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Light theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(choice(page)).toBeHidden();
-  await expect(page.locator('.doom-entry')).toBeHidden();
+  await expect(page.locator('.doom-hero-figure')).toBeHidden();
   await bag(page).click();
   await expect(doomMode(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(replay(page)).toBeHidden();
@@ -74,7 +74,7 @@ test('after cutoff inventory Doom mode switches theme silently; Replay opens the
   await expect(dialog(page)).toHaveCount(0);
   await expect(bag(page)).toBeFocused();
   await expect(replay(page)).toBeHidden();
-  await expect(page.locator('.doom-retired-figure')).toBeVisible();
+  await expect(page.locator('.doom-hero-figure')).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveClass('doom');
   await bag(page).click();
@@ -112,8 +112,8 @@ test('a saved Doom theme survives the cutoff but its Replay is hidden from first
   await expect(portrait(page)).toBeHidden();
   await expect(choice(page)).toBeHidden();
   await expect(replay(page)).toBeHidden();
-  await expect(page.locator('.doom-entry')).toBeHidden();
-  await expect(page.locator('.doom-retired-figure')).toBeVisible();
+  await expect(page.locator('.doom-hero-figure')).toBeVisible();
+  await expect(page.locator('.doom-hero-figure')).toHaveAttribute('aria-hidden', 'true');
   await expect(bag(page)).toBeVisible();
 });
 
@@ -131,13 +131,13 @@ test('an open tab hides Replay as the cutoff passes without changing the saved D
   await expect(replay(page)).toBeVisible();
 });
 
-test('an inventory already open at cutoff gains the Doom row without starting the film', async ({ page }) => {
+test('an inventory already open at cutoff keeps the Doom row without starting the film', async ({ page }) => {
   await page.clock.install({ time: before });
   await page.goto('/');
-  await expect(choice(page)).toBeVisible();
+  await expect(choice(page)).toBeHidden();
   await bag(page).click();
   await expect(inventory(page)).toBeVisible();
-  await expect(doomMode(page)).toBeHidden();
+  await expect(doomMode(page)).toHaveAttribute('aria-pressed', 'false');
   await page.clock.fastForward(61_000);
   await expect(doomMode(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('html')).toHaveClass('light');

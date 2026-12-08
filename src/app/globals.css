@@ -26,7 +26,6 @@
 }
 .theme-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 .theme-option[aria-pressed="true"] { @apply bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950; }
-.doom .theme-option-doom[aria-pressed="true"] { background: var(--doom-accent); color: var(--doom-ink); }
 .theme-option:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .theme-doom-icon { font: 19px/1 system-ui, sans-serif; }
 @media (hover: hover) and (pointer: fine) {
@@ -148,7 +147,7 @@
 .inventory-close { width: 44px; height: 44px; border: 1px solid #a3a3a3; border-radius: 50%; font-size: 23px; line-height: 1; }
 .inventory-description { margin: 10px 0 16px; color: #525252; font-size: 12px; }
 .inventory-doom {
-  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
   margin-bottom: 12px; padding: 6px; border-radius: 12px; border: 1px solid #42674e;
   background: #10231a; color: #f1fbf4;
 }
@@ -225,37 +224,26 @@
   .inventory-slot-state { font-size: 8px; }
 }
 
-/* The mask remains as a purely decorative figure after the entry moves to the inventory. */
-.doom-entry, .doom-retired-figure {
-  --entry-green: #91ffb5;
-  grid-area: 1 / 2; position: relative; isolation: isolate;
-  display: grid; justify-items: center; justify-self: center; width: 100%; max-width: 520px;
-  text-align: center; color: #f3fff6; border-radius: 14px; padding: 10px 0;
+/* Doom's mask is scenery; manual entry lives in Inventory and Replay. */
+.doom-hero-figure {
+  display: none; pointer-events: none; grid-area: 1 / 2; position: relative;
+  justify-items: center; justify-self: center; width: 100%; max-width: 520px; padding: 10px 0;
 }
-.doom-retired-figure { display: none; pointer-events: none; }
-:is(.doom-entry-mask, .doom-retired-mask) {
+.doom .doom-hero-figure { display: grid; }
+.doom-hero-mask {
   width: min(100%, 460px); aspect-ratio: 1.08;
   background: url('/doomsday/mask.svg') center / contain no-repeat;
   filter: drop-shadow(0 16px 27px #020805a6) drop-shadow(0 0 24px #5bef8b39);
 }
-.doom-entry-title { font: 800 clamp(28px, 3.35vw, 48px)/1 var(--font-syne), sans-serif; letter-spacing: -.035em; text-shadow: 0 3px 18px #07110b; }
-.doom-entry-action { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; margin-top: 14px; border: 1px solid #789f87; border-radius: 999px; color: var(--entry-green); background: #0c1c14; font-size: 14px; font-weight: 700; }
-.doom-entry-action svg { width: 16px; height: 16px; fill: currentColor; }
-.doom-entry-status { margin-top: 7px; color: #c0d5c8; font-size: 12px; }
-.doom-entry-still, .doom-hero-badge, .doom-hero-copy { display: none; }
-.profile-hero .doom-entry:focus-visible { outline-color: var(--entry-green); }
-@media (hover: hover) and (pointer: fine) {
-  .doom-entry:hover .doom-entry-action { color: #0c1c14; background: var(--entry-green); border-color: var(--entry-green); }
-}
+.doom-hero-copy { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .profile-hero { --battlefield-play-state: paused; }
   .profile-hero[data-battlefield-active] { --battlefield-play-state: running; }
   body:has(.doom-takeover, .doomsday-player[open], .inventory-dialog) .profile-hero { --battlefield-play-state: paused; }
-  :is(.doom-entry-mask, .doom-retired-mask) {
+  .doom-hero-mask {
     animation: doom-mask-reveal 920ms cubic-bezier(.23, 1, .32, 1) both, doom-mask-breathe 7.5s 2.4s ease-in-out infinite;
     animation-play-state: var(--battlefield-play-state);
   }
-  .doom-entry:active .doom-entry-mask { scale: .98; }
   .battlefield-haze { animation: battlefield-haze 19s ease-in-out infinite alternate; animation-play-state: var(--battlefield-play-state); }
   .battlefield-storm-light { animation: battlefield-light 16s 1.4s linear infinite; animation-play-state: var(--battlefield-play-state); }
   .battlefield-embers g { animation: battlefield-embers 11s -3s linear infinite; animation-play-state: var(--battlefield-play-state); }
@@ -280,21 +268,15 @@
     @keyframes battlefield-parallax { from { transform: none; } to { transform: translateY(var(--drift)); } }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .doom-entry-motion, .doom-entry-action svg { display: none; }
-  .doom-entry-still { display: inline; }
-}
 @media (max-width: 800px) {
-  .doom-entry, .doom-retired-figure { grid-area: 1 / 1; padding-block: 4px; }
-  :is(.doom-entry-mask, .doom-retired-mask) { width: min(68vw, 360px); }
-  .doom-entry-action { margin-top: 10px; }
+  .doom-hero-figure { grid-area: 1 / 1; padding-block: 4px; }
+  .doom-hero-mask { width: min(68vw, 360px); }
 }
 .doom .site-header { background: rgb(var(--theme-zinc-950) / .94); }
 .doom .site-header-inner { max-width: 1440px; padding-inline: 6%; }
 .doom .site-header-mark { --rm-cutout: var(--doom-ink); }
 .doom .profile-hero { background-color: #07150e; }
-.doom :is(.doom-entry-inactive, .profile-copy-default) { display: none; }
-.doom .doom-hero-badge { display: inline; color: var(--doom-accent); }
+.doom .profile-copy-default { display: none; }
 .doom .profile-copy { max-width: 330px; color: rgb(var(--theme-zinc-300)); }
 .doom .doom-hero-copy { display: inline; }
 .doom .profile-discover { color: rgb(var(--theme-zinc-300)); }
@@ -305,8 +287,8 @@
   background: rgb(var(--theme-zinc-950));
   box-shadow: 0 8px 26px rgb(43 212 122 / .18);
 }
-.inventory-trigger.doom-replay, .doom:not([data-doom-retired]) .inventory-open-button, .doom-replay .doom-replay-still { display: none; }
-.doom:not([data-doom-retired]) .inventory-trigger.doom-replay { display: flex; }
+.inventory-trigger.doom-replay, .doom-replay .doom-replay-still { display: none; }
+.doom:not([data-doom-retired]) .inventory-trigger.doom-replay { display: flex; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .doom-replay .doom-replay-motion { display: none; }
   .doom-replay .doom-replay-still { display: block; }

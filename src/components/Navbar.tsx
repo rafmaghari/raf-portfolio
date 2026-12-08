@@ -1,26 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
 import Link from "next/link";
-import { SunIcon, MoonIcon } from "@heroicons/react/24/outline";
-import { useDoomsdayPlayback } from "./doomsday-playback";
-
-const themeOptions = [
-  { value: "light", label: "Light theme", Icon: SunIcon },
-  { value: "dark", label: "Dark theme", Icon: MoonIcon },
-  { value: "doom", label: "Doomsday mode" },
-] as const;
+import ThemeSwitch from "./ThemeSwitch";
+import { useBaseTheme } from "./doomsday-playback";
 
 const Navbar = () => {
-  const [mounted, setMounted] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
-  const playDoomsday = useDoomsdayPlayback();
+  const chooseTheme = useBaseTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const navigation = [
     { name: "About", href: "#about" },
@@ -60,25 +47,7 @@ const Navbar = () => {
                 </Link>
               ))}
             </div>
-            <div role="group" aria-label="Site theme" className="theme-switch">
-              {themeOptions.map(option => (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-label={option.label}
-                  title={option.label}
-                  aria-pressed={mounted && resolvedTheme === option.value}
-                  onClick={event => {
-                    if (resolvedTheme === option.value && option.value === "doom") return;
-                    if (option.value === "doom") playDoomsday(event.currentTarget);
-                    else setTheme(option.value);
-                  }}
-                  className={`theme-option${option.value === "doom" ? " theme-option-doom" : ""}`}
-                >
-                  {"Icon" in option ? <option.Icon className="h-4 w-4" aria-hidden="true" /> : <span className="theme-doom-icon" aria-hidden="true">☢</span>}
-                </button>
-              ))}
-            </div>
+            <ThemeSwitch onChoose={chooseTheme} />
             <button
               type="button"
               className="md:hidden min-h-[44px] min-w-[44px] p-2 rounded-lg text-zinc-700 dark:text-zinc-300"

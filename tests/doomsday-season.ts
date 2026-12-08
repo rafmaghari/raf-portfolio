@@ -19,5 +19,15 @@ export const test = base.extend({
   },
 });
 
+export const inventoryButton = (page: Page) => page.getByRole('button', { name: 'Open inventory' });
+
+export async function playInventoryFilm(page: Page) {
+  await inventoryButton(page).click();
+  const inventory = page.getByRole('dialog', { name: 'Inventory.' });
+  const mode = inventory.getByRole('button', { name: 'Doom mode' });
+  if (await mode.getAttribute('aria-pressed') !== 'true') await mode.click();
+  await inventory.getByRole('button', { name: 'Replay Doomsday', exact: true }).click();
+}
+
 export { expect } from '@playwright/test';
 export type { Page } from '@playwright/test';

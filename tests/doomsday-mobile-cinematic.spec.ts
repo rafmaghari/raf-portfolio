@@ -1,4 +1,4 @@
-import { expect, test } from './doomsday-season';
+import { expect, playInventoryFilm, test } from './doomsday-season';
 
 const phoneSizes = [[360, 740], [390, 844], [430, 932], [740, 360], [568, 320]] as const;
 
@@ -17,7 +17,7 @@ for (const [width, height] of phoneSizes) {
     test.skip(!info.project.name.endsWith('-mobile'), 'Use one phone project per browser engine.');
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Doomsday Play cinematic', exact: true }).click();
+    await playInventoryFilm(page);
     const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
     const observations = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {
       type Bounds = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'>;

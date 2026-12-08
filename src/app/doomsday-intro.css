@@ -3,38 +3,40 @@
 /* Switch hero compositions only while the automatic top-layer player covers the page. */
 body:has(.doomsday-player[data-doom-automatic][open]) .doom-page { display: none; }
 .doom-legacy-sun, .doom-legacy-stage, .doom-intro-skip { display: none; }
-[data-doom-retired] :is(.theme-option-doom, .doom-entry) { display: none; }
-[data-doom-retired].doom .doom-retired-figure { display: grid; }
-[data-doom-retired] .inventory-doom { display: flex; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero { background: #eee9df; color: #171717; }
-.dark:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero { background: #18181b; color: #fafaf9; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .battlefield, [data-doom-opening]:not(.doom) .doom-entry { display: none; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-sun { display: block; position: absolute; width: 58px; right: 4%; top: 18px; opacity: .5; pointer-events: none; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero-inner {
+html:not(.doom) .profile-hero { background: #eee9df; color: #171717; }
+html.dark:not(.doom) .profile-hero { background: #18181b; color: #fafaf9; }
+html:not(.doom) .battlefield { display: none; }
+html:not(.doom) .doom-legacy-sun { display: block; position: absolute; width: 58px; right: 4%; top: 18px; opacity: .5; pointer-events: none; }
+html:not(.doom) .profile-hero-inner {
   max-width: 1440px; min-height: 690px; padding: 70px 6%;
   grid-template-columns: 1fr minmax(300px, 500px) 1fr; gap: 18px;
 }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-identity { display: contents; text-shadow: none; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-intro { position: relative; z-index: 3; grid-column: 1; grid-row: 1; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-intro > p:first-child { font-size: 18px; margin-bottom: 8px; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-intro h1 { font-size: clamp(42px, 5vw, 72px); line-height: 1.02; letter-spacing: -.035em; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-role { margin-top: 24px; font-size: 17px; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-copy { margin-top: 14px; max-width: 265px; font-size: 15px; line-height: 1.7; color: #525252; }
-.dark:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-copy { color: #d4d4d4; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-discover {
+html:not(.doom) .profile-identity { display: contents; text-shadow: none; }
+html:not(.doom) .profile-intro { position: relative; z-index: 3; grid-column: 1; grid-row: 1; }
+html:not(.doom) .profile-intro > p:first-child { font-size: 18px; margin-bottom: 8px; }
+html:not(.doom) .profile-intro h1 { font-size: clamp(42px, 5vw, 72px); line-height: 1.02; letter-spacing: -.035em; }
+html:not(.doom) .profile-role { margin-top: 24px; font-size: 17px; }
+html:not(.doom) .profile-copy { margin-top: 14px; max-width: 265px; font-size: 15px; line-height: 1.7; color: #525252; }
+html.dark:not(.doom) .profile-copy { color: #d4d4d4; }
+html:not(.doom) .profile-discover {
   display: inline-block; min-height: 0; margin-top: 27px; padding-bottom: 4px;
   border-bottom: 1px solid currentColor; text-decoration: none;
 }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-discover span { display: none; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-stage { display: grid; place-items: center; height: 540px; grid-column: 2; grid-row: 1; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-portrait {
+html:not(.doom) .profile-discover span { display: none; }
+html:not(.doom) .doom-legacy-stage { display: grid; place-items: center; height: 540px; grid-column: 2; grid-row: 1; }
+html:not(.doom) .doom-legacy-portrait {
   width: min(100%, 410px); aspect-ratio: 1; border-radius: 48% 48% 42% 42%;
   background: #756a60 url('/profile/raf.webp') center / cover;
   box-shadow: 0 16px 45px #17171724;
 }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .inventory-anchor { justify-self: end; width: 225px; }
-:is([data-doom-opening], [data-doom-retired]):not(.doom) .inventory-trigger { border-color: transparent; }
-.dark:is([data-doom-opening], [data-doom-retired]):not(.doom) .inventory-trigger { border-color: #a3a3a3; }
+html:not(.doom) .inventory-anchor { justify-self: end; width: 225px; }
+html:not(.doom) .inventory-trigger { border-color: transparent; }
+html.dark:not(.doom) .inventory-trigger { border-color: #a3a3a3; }
+
+/* Keep one visible, interactive pill while the page and its projections are inert. */
+:is(.doom-page[inert], .doom-shard) .theme-switch { visibility: hidden; }
+.takeover-theme-switch { position: fixed; z-index: 70; background: #fafaf9; }
+:is(.dark, .doom) .takeover-theme-switch { background: #18181b; }
 
 .doom-takeover-actions {
   position: fixed; z-index: 70; top: 78px;
@@ -140,24 +142,24 @@ html:not([data-doom-intro="taking"]) .doom-takeover-actions .doom-optout { displ
 @keyframes doom-takeover-crossfade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 900px) {
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero-inner { grid-template-columns: 1fr 1.4fr; min-height: 610px; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-stage { height: 420px; }
+  html:not(.doom) .profile-hero-inner { grid-template-columns: 1fr 1.4fr; min-height: 610px; }
+  html:not(.doom) .doom-legacy-stage { height: 420px; }
 }
 @media (max-width: 600px) {
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero-inner { display: flex; flex-direction: column; padding: 38px 20px 92px; gap: 0; min-height: 0; text-align: center; align-items: center; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-intro h1 { font-size: 42px; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-intro > p:first-child { font-size: 15px; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-role { margin-top: 12px; font-size: 15px; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-copy { margin: 8px auto 0; font-size: 13px; line-height: 1.5; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-discover { display: none; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-stage { order: 1; width: min(100%, 320px); height: 275px; margin: 0 auto; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-portrait { width: 76%; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .inventory-anchor { order: 2; width: min(225px, 100%); }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-sun { width: 38px; top: 12px; right: 16px; }
+  html:not(.doom) .profile-hero-inner { display: flex; flex-direction: column; padding: 38px 20px 92px; gap: 0; min-height: 0; text-align: center; align-items: center; }
+  html:not(.doom) .profile-intro h1 { font-size: 42px; }
+  html:not(.doom) .profile-intro > p:first-child { font-size: 15px; }
+  html:not(.doom) .profile-role { margin-top: 12px; font-size: 15px; }
+  html:not(.doom) .profile-copy { margin: 8px auto 0; font-size: 13px; line-height: 1.5; }
+  html:not(.doom) .profile-discover { display: none; }
+  html:not(.doom) .doom-legacy-stage { order: 1; width: min(100%, 320px); height: 275px; margin: 0 auto; }
+  html:not(.doom) .doom-legacy-portrait { width: 76%; }
+  html:not(.doom) .inventory-anchor { order: 2; width: min(225px, 100%); }
+  html:not(.doom) .doom-legacy-sun { width: 38px; top: 12px; right: 16px; }
 }
 @media (max-width: 600px) and (max-height: 780px) {
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-stage { height: 220px; }
-  :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-portrait { width: 62%; }
+  html:not(.doom) .doom-legacy-stage { height: 220px; }
+  html:not(.doom) .doom-legacy-portrait { width: 62%; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-doom-intro="pending"] .doom-intro-skip { display: none; }

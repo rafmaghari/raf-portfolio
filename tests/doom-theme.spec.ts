@@ -1,4 +1,4 @@
-import { expect, test } from './doomsday-season';
+import { expect, inventoryButton, test } from './doomsday-season';
 
 test.use({ colorScheme: 'light', reducedMotion: 'reduce' });
 
@@ -18,18 +18,19 @@ test('Doom mode is opt-in, persisted and can be switched back to light or dark',
   const themes = page.getByRole('group', { name: 'Site theme' });
   const light = themes.getByRole('button', { name: 'Light theme' });
   const dark = themes.getByRole('button', { name: 'Dark theme' });
-  const doom = themes.getByRole('button', { name: 'Doomsday mode' });
-
+  await expect(themes.getByRole('button')).toHaveCount(2);
   await expect(light).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: 'Raf Maghari smiling' })).toBeVisible();
+  await inventoryButton(page).click();
+  const doom = page.getByRole('dialog', { name: 'Inventory.' }).getByRole('button', { name: 'Doom mode' });
   await expect(doom).toHaveAttribute('aria-pressed', 'false');
-  const badge = page.getByText('Doomsday mode', { exact: true });
-  await expect(badge).toBeHidden();
   await doom.click();
+  await expect(doom).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
   await expect(root).toHaveClass('doom');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 15, 11)');
-  await expect(badge).toBeVisible();
   await expect(page.getByText('I build thoughtful digital things — even at the end of the world.')).toBeVisible();
-  await expect(page.locator('.doom-entry-mask')).toBeVisible();
+  await expect(page.locator('.doom-hero-mask')).toBeVisible();
   await expect(page.getByTestId('portrait')).toHaveCount(0);
   const replay = page.getByRole('button', { name: 'Replay Doomsday', exact: true });
   await expect(replay).toBeVisible();
@@ -37,7 +38,9 @@ test('Doom mode is opt-in, persisted and can be switched back to light or dark',
   await expect(page.getByRole('dialog', { name: 'Doomsday cinematic' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.reload();
-  await expect(doom).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveClass('doom');
+  await expect(light).toHaveAttribute('aria-pressed', 'false');
+  await expect(dark).toHaveAttribute('aria-pressed', 'false');
   if (process.env.DOOM_SCREENSHOT_DIR) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${process.env.DOOM_SCREENSHOT_DIR}/doom-${testInfo.project.name}.png` });
@@ -45,8 +48,11 @@ test('Doom mode is opt-in, persisted and can be switched back to light or dark',
 
   await light.click();
   await expect(root).toHaveClass('light');
+  await expect(page.locator('.profile-hero')).toHaveCSS('background-color', 'rgb(238, 233, 223)');
+  await expect(page.locator('.battlefield')).toBeHidden();
   await dark.click();
   await expect(root).toHaveClass('dark');
+  await expect(page.locator('.profile-hero')).toHaveCSS('background-color', 'rgb(24, 24, 27)');
   await page.reload();
   await expect(dark).toHaveAttribute('aria-pressed', 'true');
 });

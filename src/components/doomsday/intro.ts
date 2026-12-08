@@ -15,13 +15,24 @@ export const introBootstrap = `
   const stored = localStorage.getItem('theme');
   const retired = Date.now() >= ${DOOM_TAKEOVER_CUTOFF};
   if (retired) root.dataset.doomRetired = '';
+  const baseThemeBeforeHydration = new AbortController();
+  document.addEventListener('click', event => {
+    const theme = event.target?.closest?.('[data-base-theme]')?.getAttribute('data-base-theme');
+    if (theme !== 'light' && theme !== 'dark') return;
+    root.dataset.doomIntro = 'cancelled';
+    root.classList.remove('light', 'dark', 'doom');
+    root.classList.add(theme);
+    root.style.colorScheme = theme;
+    try { localStorage.setItem('theme', theme); } catch {}
+  }, { capture: true, signal: baseThemeBeforeHydration.signal });
+  window.addEventListener(${JSON.stringify(INTRO_READY)}, () => baseThemeBeforeHydration.abort(), { once: true });
   if (!retired && !optedOut) {
-    if (stored !== 'doom') root.dataset.doomOpening = '';
     root.dataset.doomIntro = location.hash ? 'cancelled' : 'pending';
     if (!location.hash) {
       performance.mark(${JSON.stringify(INTRO_ORIGIN)});
       const early = new AbortController();
       const cancel = event => {
+        if (root.dataset.doomIntro !== 'pending') { early.abort(); return; }
         const control = event.target?.closest?.('[data-doom-intro-control]');
         const clickedSkip = event.type === 'click' && control?.classList.contains('doom-intro-skip');
         if (!clickedSkip && (event.type === 'click' || (event.type !== 'keydown' && control))) return;

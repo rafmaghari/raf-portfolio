@@ -1,7 +1,4 @@
-import { expect, test, type Page } from './doomsday-season';
-
-const doomButton = (page: Page) => page.getByRole('button', { name: 'Doomsday mode', exact: true });
-const emblem = (page: Page) => page.getByRole('button', { name: 'Doomsday Play cinematic', exact: true });
+import { expect, inventoryButton, playInventoryFilm, test, type Page } from './doomsday-season';
 const replayButton = (page: Page) => page.getByRole('button', { name: 'Replay Doomsday', exact: true });
 const cinematic = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cinematic' });
 
@@ -24,10 +21,9 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(page.getByRole('button', { name: 'Open inventory' })).toBeVisible();
   await expect(cinematic(page)).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass('light');
-  await expect(emblem(page)).toBeVisible();
   expect(brandAssets.size).toBe(0);
 
-  await emblem(page).click();
+  await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
@@ -153,20 +149,20 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
 
   await dialog.getByRole('button', { name: 'Back to portfolio' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(emblem(page)).toBeFocused();
+  await expect(inventoryButton(page)).toBeFocused();
   await expect(replayButton(page)).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await screenshot(page, `doom-live-${testInfo.project.name}`);
   await page.reload();
   await expect(replayButton(page)).toBeVisible();
   await expect(dialog).toHaveCount(0);
-  await expect(doomButton(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveClass('doom');
   expect(errors).toEqual([]);
 });
 
 test('reducing motion during the dark beat keeps the reveal fade and disables the tremble', async ({ page }) => {
   await page.goto('/');
-  await emblem(page).click();
+  await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog.locator('.doom-dim')).toBeAttached({ timeout: 40000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -197,7 +193,7 @@ test('first manual play seeks to the film with an AAC response that has no byte-
   });
   await page.goto('/');
   const score = page.waitForResponse('**/doomsday/score.m4a');
-  await emblem(page).click();
+  await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog.getByRole('button', { name: 'Sound on' })).toBeVisible();
   expect((await score).status()).toBe(200);
@@ -212,22 +208,16 @@ test('first manual play seeks to the film with an AAC response that has no byte-
   await expect(audio).toHaveJSProperty('paused', true);
 });
 
-test('Esc and Exit return focus and keep Doom mode; the theme toggle does not replay while active', async ({ page }) => {
+test('Esc and Exit return focus to the dedicated entry and keep Doom mode', async ({ page }) => {
   await page.goto('/');
-  await doomButton(page).click();
+  await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Sound on' })).toBeVisible();
   await expect(page.locator('[data-doom-audio]')).toHaveJSProperty('muted', true);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(doomButton(page)).toBeFocused();
-  await doomButton(page).click();
-  await expect(dialog).toHaveCount(0);
-  await emblem(page).click();
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(emblem(page)).toBeFocused();
+  await expect(inventoryButton(page)).toBeFocused();
   await replayButton(page).click();
   await dialog.getByRole('button', { name: 'Exit (Esc)' }).click();
   await expect(dialog).toHaveCount(0);

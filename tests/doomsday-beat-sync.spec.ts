@@ -1,4 +1,4 @@
-import { expect, test } from './doomsday-season';
+import { expect, playInventoryFilm, test } from './doomsday-season';
 
 const reveals = [
   'Cyclops', 'Professor X', 'Magneto', 'Beast', 'Nightcrawler', 'Mystique',
@@ -27,7 +27,7 @@ test('all 24 heroes keep the established reveal cue grid', async ({ page }, test
     observer.observe(document, { childList: true, subtree: true });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Doomsday Play cinematic', exact: true }).click();
+  await playInventoryFilm(page);
   const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
   const frames = await dialog.locator('[data-doom-role="trip"]').evaluateHandle(trip => {
     const hits = new Map<string, { elapsed: number; chapter: string; subtitle: string }>();
