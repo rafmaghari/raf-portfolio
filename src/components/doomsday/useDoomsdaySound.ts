@@ -6,12 +6,13 @@ const SOUND_KEY = "doom-sound";
 export function useDoomsdaySound() {
   const media = useRef<HTMLAudioElement>(null);
   const cue = useRef<{ offset: number; at: number } | null>(null);
-  const pending = useRef<AbortController | null>(null);
+  const pending = useRef<{ controller: AbortController; ready: Promise<boolean> } | null>(null);
   const source = useRef<string | null>(null);
+  const buffered = useRef(false);
   const fadeFrame = useRef(0);
   const [on, setOn] = useState(false);
   useEffect(() => () => {
-    pending.current?.abort();
+    pending.current?.controller.abort();
     cancelAnimationFrame(fadeFrame.current);
     if (source.current) URL.revokeObjectURL(source.current);
   }, []);
@@ -28,10 +29,67 @@ export function useDoomsdaySound() {
       if (error.name !== "NotAllowedError" || !audio.paused || audio.muted) return;
       audio.muted = true;
       setOn(false);
-      void audio.play().catch(() => {});
+      if (cue.current) void audio.play().catch(() => {});
     });
   }, []);
-  const start = useCallback((entry: "idle" | "takeover" | "film") => {
+  const load = useCallback((): Promise<boolean> => {
+    if (buffered.current) return Promise.resolve(true);
+    if (pending.current) return pending.current.ready;
+    const audio = media.current!;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const opus = audio.canPlayType('audio/ogg; codecs="opus"') === "probably";
+    let url: string | undefined;
+    // A local source can seek even when the asset server ignores byte ranges.
+    const ready = fetch(`/doomsday/score.${opus ? "opus" : "m4a"}`, { signal })
+      .then(response => {
+        if (!response.ok) throw new Error("Score unavailable");
+        return response.blob();
+      })
+      .then(blob => new Promise<boolean>(resolve => {
+        if (signal.aborted) { resolve(false); return; }
+        const finish = (ok: boolean) => {
+          audio.removeEventListener("canplay", playable);
+          audio.removeEventListener("error", failed);
+          signal.removeEventListener("abort", failed);
+          buffered.current = ok;
+          resolve(ok);
+        };
+        const playable = () => finish(true);
+        const failed = () => finish(false);
+        audio.addEventListener("canplay", playable);
+        audio.addEventListener("error", failed);
+        signal.addEventListener("abort", failed, { once: true });
+        if (!cue.current) audio.pause();
+        audio.preload = "auto";
+        source.current = url = URL.createObjectURL(blob);
+        audio.src = url;
+        if (cue.current) play(audio);
+      }))
+      .catch(() => false)
+      .then(ok => {
+        if (!ok && url) {
+          URL.revokeObjectURL(url);
+          if (source.current === url) {
+            source.current = null;
+            audio.removeAttribute("src");
+          }
+        }
+        if (pending.current?.controller === controller) pending.current = null;
+        return ok;
+      });
+    pending.current = { controller, ready };
+    return ready;
+  }, [play]);
+  const hold = useCallback(() => {
+    cue.current = null;
+    if (source.current) media.current?.pause();
+  }, []);
+  const mute = useCallback(() => {
+    if (media.current) media.current.muted = true;
+    setOn(false);
+  }, []);
+  const start = useCallback((entry: "idle" | "takeover" | "film", waitForFilm = false) => {
     const audio = media.current!;
     let choice: string | null = null;
     try { choice = localStorage.getItem(SOUND_KEY); } catch { /* unavailable storage */ }
@@ -40,45 +98,40 @@ export function useDoomsdaySound() {
     // An idle takeover always starts silent, even on a page with prior activation.
     audio.muted = entry === "idle" || choice !== "on";
     setOn(!audio.muted);
-    cue.current = { offset: entry === "film" ? SCORE_FILM_OFFSET_SECONDS : 0, at: performance.now() };
-    if (source.current) {
+    cue.current = waitForFilm ? null : { offset: entry === "film" ? SCORE_FILM_OFFSET_SECONDS : 0, at: performance.now() };
+    // Prime the same element on the tap even when its blob has not arrived yet.
+    if (!audio.muted || (cue.current && source.current)) {
       align();
       play(audio);
-      return;
     }
-    // Authorize this element on the tap, before the score can outlast WebKit's activation window.
-    // The same element resumes from the blob once it is ready; setting src can abort this first call.
-    if (!audio.muted) play(audio);
-    if (pending.current) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    const opus = audio.canPlayType('audio/ogg; codecs="opus"');
-    // A local source can seek even when the asset server ignores byte ranges.
-    void fetch(`/doomsday/score.${opus ? "opus" : "m4a"}`, { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error("Score unavailable");
-        return response.blob();
-      })
-      .then(blob => {
-        if (controller.signal.aborted) return;
-        source.current = URL.createObjectURL(blob);
-        audio.src = source.current;
-        if (cue.current) play(audio);
-      })
-      .catch(() => {})
-      .finally(() => { if (pending.current === controller) pending.current = null; });
-  }, [align, play]);
+    if (waitForFilm) hold();
+    return load();
+  }, [align, hold, load, play]);
   const cueFilm = useCallback(() => {
-    cue.current = { offset: SCORE_FILM_OFFSET_SECONDS, at: performance.now() };
+    const audio = media.current!;
+    const filmCue = { offset: SCORE_FILM_OFFSET_SECONDS, at: performance.now() };
+    cue.current = filmCue;
     align();
-  }, [align]);
+    if (source.current) play(audio);
+    // A slow load keeps running; retry a failed load once without resetting the film clock.
+    if (!buffered.current) {
+      const wasPending = pending.current !== null;
+      void load().then(ok => {
+        if (!ok && wasPending && cue.current === filmCue) void load();
+      });
+    }
+  }, [align, load, play]);
   const toggle = useCallback(() => {
     const audio = media.current!;
     audio.muted = !audio.muted;
     setOn(!audio.muted);
     try { localStorage.setItem(SOUND_KEY, audio.muted ? "off" : "on"); } catch { /* unavailable storage */ }
-    if (!audio.muted && !audio.ended) play(audio);
-  }, [play]);
+    if (!audio.muted && !audio.ended) {
+      play(audio);
+      if (!cue.current) hold();
+      void load();
+    }
+  }, [hold, load, play]);
   const fadeOut = useCallback((duration: number) => {
     const audio = media.current;
     if (!audio || audio.paused || audio.ended) return;
@@ -94,7 +147,7 @@ export function useDoomsdaySound() {
   }, []);
   const stop = useCallback((abortLoad = false) => {
     if (abortLoad) {
-      pending.current?.abort();
+      pending.current?.controller.abort();
       pending.current = null;
     }
     cue.current = null;
@@ -106,5 +159,5 @@ export function useDoomsdaySound() {
     return audio && !audio.seeking && !audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
       ? audio.currentTime - SCORE_FILM_OFFSET_SECONDS : null;
   }, []);
-  return { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut };
+  return { media, on, start, hold, mute, cueFilm, align, toggle, stop, readScoreTime, fadeOut };
 }

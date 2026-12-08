@@ -161,6 +161,53 @@ html:not([data-doom-intro="taking"]) .doom-takeover-actions .doom-optout { displ
   html:not(.doom) .doom-legacy-stage { height: 220px; }
   html:not(.doom) .doom-legacy-portrait { width: 62%; }
 }
+/* The assembly slate reuses the mask and film palette, without starting the stage. */
+.doom-assembly {
+  height: 100%; overflow-y: auto; display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 25rem); align-items: center; justify-content: center;
+  gap: clamp(1rem, 5vw, 4rem); padding: max(68px, calc(env(safe-area-inset-top) + 58px)) max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 30% 50%, #183c2b 0%, #0a1c13 36%, #060b0a 72%);
+}
+.doom-assembly-mask {
+  justify-self: center; width: min(100%, 18rem); aspect-ratio: 1;
+  background: url('/doomsday/mask.svg') center / contain no-repeat;
+  filter: drop-shadow(0 18px 22px #010602a6);
+}
+.doom-assembly-copy { min-width: 0; container-type: inline-size; }
+.doom-assembly h2 {
+  max-width: 14ch; margin: 0; color: #ecfff2; text-wrap: balance;
+  font: 800 clamp(22px, 10.5cqi, 53px)/1.03 var(--font-syne), system-ui;
+  letter-spacing: -.035em;
+}
+[data-doom-assembly="failed"] h2 { max-width: none; font-size: clamp(22px, 8cqi, 45px); }
+.doom-assembly p { margin: 12px 0 0; color: #a7c9b4; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.doom-assembly-progress { height: 4px; margin-top: 22px; background: #315141; }
+.doom-assembly-progress span {
+  display: block; height: 100%; background: #78eea3; transform-origin: left;
+  transition: transform 180ms ease-out;
+}
+.doom-assembly-theme { display: inline-flex; margin-top: 18px; }
+.doom-assembly-theme .theme-switch { background: #0b1911; border-color: #557665; color: #ecfff2; }
+.doom-assembly-theme .theme-doom-start { display: none; }
+.doom-assembly-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.doom-assembly-actions button {
+  min-height: 44px; padding-inline: 14px; border: 1px solid #6e917d; border-radius: 9px;
+  color: #ecfff2; background: #122319; font-size: 13px; font-weight: 700;
+}
+.doom-assembly-actions button:first-child { background: #abf7c5; border-color: #abf7c5; color: #092216; }
+.doom-assembly-actions button:focus-visible { outline: 2px solid #78eea3; outline-offset: 3px; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .doom-assembly { grid-template-columns: minmax(0, 23rem); align-content: center; justify-items: center; gap: 12px; }
+  .doom-assembly-copy { width: 100%; text-align: center; }
+  .doom-assembly h2 { margin-inline: auto; }
+  .doom-assembly-mask { width: min(48vw, 23dvh, 12rem); }
+  .doom-assembly-actions { justify-content: center; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .doom-assembly { grid-template-columns: minmax(0, 12rem) minmax(0, 24rem); }
+  .doom-assembly-mask { width: min(100%, 53dvh); }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-doom-intro="pending"] .doom-intro-skip { display: none; }
+  .doom-assembly-progress span { transition: none; }
 }
