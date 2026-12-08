@@ -139,6 +139,10 @@ export function playCinematic(stage, onComplete) {
   const compact = window.matchMedia('(max-width: 760px), (max-height: 500px)');
   const roster = compact.matches ? el('div', 'film-roster') : cast;
   if (roster !== cast) cast.appendChild(roster);
+  const mask = el('img', 'doom-figure');
+  mask.dataset.doomFigure = '';
+  mask.alt = '';
+  mask.src = '/doomsday/mask.svg';
   const timers = [];
   const T = (fn, ms) => timers.push(window.setTimeout(fn, ms));
   const ease = 'cubic-bezier(.2,.8,.2,1)';
@@ -223,8 +227,11 @@ export function playCinematic(stage, onComplete) {
       b.heroes.forEach((p,i)=>{
         const figure = `<div class="fxl"></div><div class="hero">${chibi(p.o, compact.matches)}</div>`;
         const caption = `<div class="cap" style="color:${p.bg[1]}"><small>${b.chapter}</small><b style="color:#fff">${p.name}</b><em style="color:${p.bg[1]}">${p.power}</em></div>`;
-        const content = compact.matches ? `${caption}<div class="figure-space">${figure}</div>` : `${figure}${caption}`;
-        const pn=el('div','panel',`<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div>${content}`);
+        const art = `<div class="bg" style="background:radial-gradient(circle at 50% 60%,${p.bg[1]}88,${p.bg[0]} 70%),${p.bg[0]}"></div><div class="speed"></div>`;
+        const content = compact.matches
+          ? `<div class="panel-art">${art}</div>${caption}<div class="figure-space">${figure}</div>`
+          : `${art}${figure}${caption}`;
+        const pn = el('div', 'panel', content);
         trip.appendChild(pn);
         const h = pn.querySelector('.hero'), fx = pn.querySelector('.fxl');
         if (compact.matches) {
@@ -272,10 +279,6 @@ export function playCinematic(stage, onComplete) {
   }
 
   function run(){
-    const mask = el('img', 'doom-figure');
-    mask.dataset.doomFigure = '';
-    mask.alt = '';
-    mask.src = '/doomsday/mask.svg';
     T(()=>stage.classList.add('cine'),50);
     // Raf walks to centre front (his slot), camera pushes in, bubble
     const raf=placeChar({raf:true},{x:50,b:14,s:1.2},200);
@@ -296,33 +299,30 @@ export function playCinematic(stage, onComplete) {
       raf.remove();
       stage.classList.add('doom-finale');
     }, t);
-    T(() => cast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }), t + 1600);
-    const group = el('div', 'doom-group-shot');
     T(() => {
-      // Separate shots use separate nodes: no visible hero jumps from one layout to another.
-      const heroes = [...roster.children].map(hero => hero.cloneNode(true));
-      const left = el('div', 'doom-flank');
-      const right = el('div', 'doom-flank');
-      left.append(...heroes.slice(0, 12));
-      right.append(...heroes.slice(12));
-      group.append(left, mask, right);
-      cast.replaceChildren(group);
-      cast.getAnimations().forEach(animation => animation.cancel());
+      // Reveal Doom behind the same formation; never replace or reposition the cast.
+      cam.insertBefore(mask, cast);
       stage.classList.add('doom-standoff');
       doFlash('#b8ffd6', .25, 900);
-      group.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, easing: 'ease-out', fill: 'backwards' });
       mask.animate([{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], {
         duration: 1500, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards',
       });
     }, t + 2400);
-    T(() => group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, fill: 'forwards' }), t + 5860);
-    T(() => { group.remove(); onComplete(); }, t + 6200);
+    T(() => {
+      for (const layer of [cast, mask]) layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, fill: 'forwards' });
+    }, t + 5860);
+    T(() => {
+      mask.remove();
+      cast.replaceChildren();
+      onComplete();
+    }, t + 6200);
   }
 
   run();
   return () => {
     timers.forEach(timer => window.clearTimeout(timer));
     stage.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    mask.remove();
     cast.replaceChildren();
     clearTrip();
     $('chapter').textContent = '';

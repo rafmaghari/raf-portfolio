@@ -56,13 +56,30 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
     '/doomsday/battlefield-ground.svg', '/doomsday/battlefield-ridges.svg', '/doomsday/battlefield-sky.svg',
   ]);
   const frames = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {
-    const result = { raf: 0, wrongCast: 0 };
+    const result = { raf: 0, revealFrames: 0, movedCast: 0 };
+    const cast = stage.querySelector('[data-doom-role="cast"]')!;
+    const bounds = (hero: Element) => {
+      const { x, y, width, height } = hero.getBoundingClientRect();
+      return [x, y, width, height];
+    };
+    const formation = new Map<Element, number[]>();
     const sample = () => {
-      if (!stage.isConnected) return;
-      if (stage.classList.contains('doom-finale') && stage.querySelector('[data-doom-raf]')) result.raf++;
-      const group = stage.querySelector('.doom-group-shot');
-      if (group && (!group.querySelector('img[data-doom-figure]') || group.querySelectorAll('.doom-flank .char').length !== 24)) result.wrongCast++;
+      if (!stage.isConnected || stage.querySelector('.end')) return;
       requestAnimationFrame(sample);
+      if (!stage.classList.contains('doom-finale')) return;
+      if (stage.querySelector('[data-doom-raf]')) result.raf++;
+      const heroes = [...cast.querySelectorAll('.char')];
+      if (!stage.querySelector('img[data-doom-figure]')) {
+        if (heroes.length === 24 && !cast.getAnimations({ subtree: true }).some(a => a.playState === 'running')) {
+          heroes.forEach(hero => formation.set(hero, bounds(hero)));
+        }
+        return;
+      }
+      result.revealFrames++;
+      if (formation.size !== 24 || heroes.length !== 24 || heroes.some(hero => {
+        const original = formation.get(hero);
+        return !original || bounds(hero).some((value, i) => Math.abs(value - original[i]) > .01);
+      })) result.movedCast++;
     };
     requestAnimationFrame(sample);
     return result;
@@ -81,17 +98,20 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect.poll(() => triptych.locator('.panel').evaluateAll(panels =>
     panels.length === 3 && panels.every(panel => getComputedStyle(panel).transform === 'none'),
   )).toBe(true);
+  const [left, middle, right] = await triptych.locator('.panel').evaluateAll(panels =>
+    panels.map(panel => getComputedStyle(panel.querySelector('.panel-art') ?? panel).clipPath),
+  );
   await screenshot(page, `cinematic-triptych-${testInfo.project.name}`);
   const cast = dialog.locator('[data-doom-role="cast"] .char');
   await expect(dialog.locator('.doom-finale')).toBeAttached({ timeout: 40000 });
   await expect(cast).toHaveCount(24);
+  await expect.poll(() => cast.evaluateAll(heroes => heroes.every(hero => !hero.getAnimations().some(a => a.playState === 'running')))).toBe(true);
   await screenshot(page, `cinematic-formation-${testInfo.project.name}`);
-  const group = dialog.locator('.doom-group-shot');
-  const mask = group.locator('img[data-doom-figure]');
+  const mask = dialog.locator('img[data-doom-figure]');
   await expect(mask).toBeVisible();
   await expect(mask).toHaveAttribute('src', '/doomsday/mask.svg');
   await mask.evaluate((image: HTMLImageElement) => image.decode());
-  await expect(group.locator('.doom-flank .char')).toHaveCount(24);
+  await expect(cast).toHaveCount(24);
   await expect(dialog.locator('[data-doom-raf]')).toHaveCount(0);
   const center = await mask.evaluate(element => {
     const figure = element.getBoundingClientRect();
@@ -104,8 +124,16 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await screenshot(page, `cinematic-group-finale-${testInfo.project.name}`);
   await expect(dialog.getByRole('heading', { name: 'See you in cinemas', exact: true })).toBeVisible({ timeout: 8000 });
   await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
-  await expect(group).toHaveCount(0);
-  expect(await frames.evaluate(result => result)).toEqual({ raf: 0, wrongCast: 0 });
+  await expect(mask).toHaveCount(0);
+  const observed = await frames.evaluate(result => result);
+  expect(observed.revealFrames).toBeGreaterThan(0);
+  expect.soft(observed.raf, 'Raf stays out of the finale').toBe(0);
+  expect.soft(observed.movedCast, 'all 24 heroes keep the same nodes and bounds throughout Doom’s reveal').toBe(0);
+  for (const [path, top, bottom] of [[left, 1, 2], [middle, 0, 3], [middle, 1, 2], [right, 0, 3]] as const) {
+    const vertices = path.startsWith('polygon(') ? path.slice(8, -1).split(',').map(point => point.trim().replace(/\s+\S+$/, '')) : [];
+    expect.soft(vertices, 'showcase uses four-corner panel cuts').toHaveLength(4);
+    expect.soft(vertices[top], 'a showcase seam changes horizontal position from top to bottom').not.toBe(vertices[bottom]);
+  }
   expect(await rounds.evaluate(groups => groups.size)).toBe(8);
   await expect(dialog.getByText(/December 18, 2026/)).toBeVisible();
   await expect(dialog.getByText(/Not affiliated with Marvel Studios/)).toBeVisible();

@@ -63,7 +63,7 @@
   content: ""; position: absolute; inset: auto auto -13px 26px; border: 9px solid transparent; border-top: 14px solid #fff; border-bottom: 0;
 }
 
-/* Three vertical close-ups open onto the formation behind them. */
+/* Three diagonal close-ups open onto the formation behind them. */
 [data-doomsday-stage] [data-doom-role="trip"] { position: absolute; inset: var(--film-bar) 0; z-index: 40; pointer-events: none; }
 [data-doomsday-stage] [data-doom-role="trip"]:not(:empty, .leaving) { background: #000; }
 [data-doomsday-stage] .panel { position: absolute; inset-block: 0; width: 36%; overflow: hidden; border-inline: 3px solid #000; }
@@ -95,24 +95,11 @@
   opacity: 1;
   background: radial-gradient(ellipse at 50% 45%, #81d9ac70, #07130edb 53%, #020805);
 }
-[data-doomsday-stage] .doom-group-shot {
-  --mask-width: min(34vw, 42dvh, 380px);
-  position: absolute; inset: var(--film-bar) max(12px, 4vw);
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--mask-width) minmax(0, 1fr);
-  align-items: center; gap: clamp(4px, 1.4vw, 24px);
-}
 [data-doomsday-stage] .doom-figure {
-  width: 100%; aspect-ratio: 380 / 350; filter: drop-shadow(0 12px 26px #020805);
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(34vw, 42dvh, 380px); aspect-ratio: 380 / 350;
+  filter: drop-shadow(0 12px 26px #020805);
 }
-[data-doomsday-stage] .doom-flank {
-  height: 100%; display: grid; place-items: center;
-  grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
-}
-[data-doomsday-stage] .doom-flank > .char {
-  position: relative; left: auto; bottom: auto; margin: 0; transform: none;
-  width: min(86%, 13dvh, 90px);
-}
-[data-doomsday-stage] .doom-flank .char svg { display: block; }
 [data-doomsday-stage] .end {
   position: absolute; inset: 0; z-index: 59; display: flex; flex-direction: column;
   justify-content: center; align-items: center; gap: clamp(5px, 1.4dvh, 13px);
@@ -137,12 +124,25 @@
   [data-doomsday-stage] { --char-width: clamp(42px, 14vw, 85px); }
   [data-doomsday-stage] .raf-set-lockup { left: 50%; top: calc(var(--film-bar) + 20px); bottom: auto; transform: translateX(-50%); width: min(62vw, 260px); }
   [data-doomsday-stage] [data-doom-role="trip"] {
+    --panel-cut: clamp(14px, 5.4vw, 28px);
     inset: calc(var(--film-bar) + 32px) 6px var(--film-foot, var(--film-bar));
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   }
   [data-doomsday-stage] .panel:nth-child(n) {
-    position: relative; inset: auto; width: auto; border: 0; clip-path: none;
+    position: relative; inset: auto; width: auto; border: 0; clip-path: none; overflow: visible;
     display: grid; grid-template-rows: minmax(64px, 1fr) clamp(86px, 30dvh, 190px) minmax(0, 1fr);
+  }
+  /* Cut the backdrop only, so narrow captions and wide props stay intact. */
+  [data-doomsday-stage] .panel-art {
+    --cut-width: calc(2 * var(--panel-cut));
+    position: absolute; inset: 0 calc(-1 * var(--panel-cut));
+    clip-path: polygon(var(--cut-width) 0, 100% 0, calc(100% - var(--cut-width)) 100%, 0 100%);
+  }
+  [data-doomsday-stage] .panel:first-child .panel-art {
+    left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut-width)) 100%, 0 100%);
+  }
+  [data-doomsday-stage] .panel:last-child .panel-art {
+    right: 0; clip-path: polygon(var(--cut-width) 0, 100% 0, 100% 100%, 0 100%);
   }
   [data-doomsday-stage] .panel .cap {
     position: relative; inset: auto; align-self: end; min-width: 0;
@@ -171,13 +171,13 @@
   [data-doomsday-stage] .film-roster > .char {
     position: relative; left: auto; bottom: auto; margin: 0; transform: none; width: min(88%, 9dvh);
   }
-  [data-doomsday-stage] .doom-flank { grid-template: repeat(6, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  [data-doomsday-stage] .doom-figure { width: min(27vw, 12dvh); }
 }
 @media (max-height: 500px) {
   [data-doomsday-stage] { --film-foot: clamp(8px, 3dvh, 18px); }
   [data-doomsday-stage] .film-roster { grid-template: repeat(3, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
   [data-doomsday-stage] .film-roster > .char { width: min(88%, 14dvh); }
-  [data-doomsday-stage] .doom-flank { grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); }
+  [data-doomsday-stage] .doom-figure { width: min(20vw, 28dvh); }
   [data-doomsday-stage] .end { gap: 4px; }
   [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
   [data-doomsday-stage] .end .credit { max-width: none; }
