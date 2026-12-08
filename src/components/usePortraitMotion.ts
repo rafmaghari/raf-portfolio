@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 
-/** Keep the moving copy outside the clipped hero; the accessible portrait stays in place. */
+/** Keep the moving copy outside the clipped preview; the accessible portrait stays in place. */
 export function usePortraitMotion(portrait: RefObject<HTMLDivElement | null>, roll: boolean, dvd: boolean, reduced: boolean | null) {
   const dvdSession = useRef<{ exit: () => void; destroy: () => void } | null>(null);
 
@@ -10,8 +10,8 @@ export function usePortraitMotion(portrait: RefObject<HTMLDivElement | null>, ro
     const element = portrait.current;
     if (!element || !roll) return;
     const rect = element.getBoundingClientRect();
-    // The hero clips the outgoing wheel, so it can genuinely roll out of view.
-    const distance = Math.max(0, window.innerWidth - rect.left + rect.width);
+    const edge = element.closest(".profile-stage")?.getBoundingClientRect().right ?? window.innerWidth;
+    const distance = Math.max(0, edge - rect.left + rect.width);
     const scale = element.closest(".is-family") ? .78 : 1;
     const angle = distance / (rect.width / 2) * 180 / Math.PI;
     const animation = reduced
@@ -33,8 +33,8 @@ export function usePortraitMotion(portrait: RefObject<HTMLDivElement | null>, ro
     const badge = original.cloneNode(true) as HTMLDivElement;
     badge.dataset.testid = "dvd-badge";
     badge.setAttribute("aria-hidden", "true");
-    Object.assign(badge.style, { position: "fixed", left: "0", top: "0", margin: "0", width: `${start.width}px`, height: `${start.height}px`, zIndex: "99", pointerEvents: "none", transformOrigin: "top left", transition: "none", visibility: "visible" });
-    document.body.appendChild(badge);
+    Object.assign(badge.style, { position: "fixed", left: "0", top: "0", margin: "0", width: `${start.width}px`, height: `${start.height}px`, zIndex: "1", pointerEvents: "none", transformOrigin: "top left", transition: "none", visibility: "visible" });
+    (original.closest(".inventory-dialog") ?? document.body).appendChild(badge);
     original.style.visibility = "hidden";
     const width = start.width * .55, height = start.height * .3;
     let x = Math.max(0, Math.min(start.left, innerWidth - width));

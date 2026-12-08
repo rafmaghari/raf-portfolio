@@ -1,0 +1,244 @@
+/* The v5 stage, scoped to the lazy player. */
+[data-doomsday-stage] {
+  position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden;
+  --film-bar: max(8dvh, 61px);
+  --close-up: clamp(220px, 25vw, 300px);
+  background: #0d1716;
+  color: white;
+}
+[data-doomsday-stage] .film-defs { position: absolute; }
+[data-doomsday-stage] [data-doom-role="cam"] { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 75%; }
+[data-doomsday-stage] .bar {
+  position: absolute; inset-inline: 0; height: var(--film-bar); background: #000; z-index: 60;
+  transform: scaleY(0); transition: transform 800ms cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+[data-doomsday-stage] .bar.t { top: 0; transform-origin: top; }
+[data-doomsday-stage] .bar.b { bottom: 0; height: var(--film-foot, var(--film-bar)); transform-origin: bottom; }
+[data-doomsday-stage].cine .bar { transform: scaleY(1); }
+/* The camera carries the terrain with the cast; the existing push-in provides the motion. */
+[data-doomsday-stage] .film-landscape {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 39%, #07100cc7 106%),
+    radial-gradient(ellipse at 51% 77%, #abd5ad2e, transparent 31%),
+    radial-gradient(ellipse 55% 18% at 49% 62%, #a8c7ac3d, transparent 88%),
+    url('/doomsday/battlefield-ground.svg') center bottom / max(100%, 680px) 55% no-repeat,
+    url('/doomsday/battlefield-ridges.svg') center top / max(100%, 680px) 100% no-repeat,
+    url('/doomsday/battlefield-sky.svg') center top / max(100%, 690px) 100% no-repeat;
+}
+[data-doomsday-stage] .film-landscape::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 50% 45%, #81d9ac86, #07130e9c 58%, #020805c9);
+}
+[data-doomsday-stage] .film-dim {
+  position: absolute; inset: 0; z-index: 2; background: #020604; opacity: 0;
+  pointer-events: none;
+}
+[data-doomsday-stage].doom-dim .film-dim { opacity: .84; transition: opacity 570ms ease; }
+[data-doomsday-stage].doom-glow .film-dim { opacity: .1; transition-duration: 1420ms; }
+[data-doomsday-stage].doom-glow .film-landscape::after { opacity: 1; transition: opacity 1420ms ease; }
+[data-doomsday-stage] .film-roster { position: absolute; inset: 0; }
+[data-doomsday-stage] .char {
+  position: absolute; width: var(--char-width, 120px); aspect-ratio: 3 / 4;
+  left: var(--slot-x); bottom: var(--slot-b); transform: scale(var(--slot-scale));
+  margin-left: calc(var(--char-width, 120px) / -2); transform-origin: 50% 100%;
+}
+[data-doomsday-stage] :is(.char, .panel .hero) svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px #0008); }
+[data-doomsday-stage] .toon :is(rect, circle, ellipse, path):not([stroke]) { stroke: #17141f; stroke-width: 1.4; stroke-linejoin: round; }
+[data-doomsday-stage] .char .sh { position: absolute; inset: auto 21% -5px; height: 8%; border-radius: 50%; background: #0008; filter: blur(3px); }
+[data-doomsday-stage] .raf-pose {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  object-position: center bottom; filter: drop-shadow(0 6px 7px #0009);
+}
+[data-doomsday-stage] .raf-set-lockup {
+  position: absolute; z-index: 2; left: 8%; bottom: calc(var(--film-bar) + 36px);
+  width: clamp(190px, 24vw, 326px); border: 1px solid #63625e; border-radius: 5px;
+  opacity: 0; pointer-events: none;
+}
+[data-doomsday-stage].cine .raf-set-lockup { animation: raf-set-credit 3.9s ease both; }
+@keyframes raf-set-credit { 0%, 8%, 100% { opacity: 0; } 24%, 88% { opacity: 1; } }
+[data-doomsday-stage] [data-doom-role="flash"] { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 55; }
+[data-doomsday-stage] [data-doom-role="bubble"] {
+  position: absolute; z-index: 58; max-width: calc(100% - 32px); opacity: 0;
+  padding: 12px 18px; border-radius: 18px; background: #fff; color: #111; box-shadow: 0 8px 30px #0007;
+  font: 800 clamp(16px, 2.4vw, 28px)/1.15 "Comic Sans MS", "Chalkboard SE", system-ui; transform-origin: 15% 100%;
+}
+[data-doomsday-stage] [data-doom-role="bubble"]::after {
+  content: ""; position: absolute; inset: auto auto -13px 26px; border: 9px solid transparent; border-top: 14px solid #fff; border-bottom: 0;
+}
+
+/* Three diagonal close-ups open onto the formation behind them. */
+[data-doomsday-stage] [data-doom-role="trip"] { position: absolute; inset: var(--film-bar) 0; z-index: 40; pointer-events: none; }
+[data-doomsday-stage] [data-doom-role="trip"]:not(:empty, .leaving) { background: #000; }
+[data-doomsday-stage] .panel { position: absolute; inset-block: 0; width: 36%; overflow: hidden; border-inline: 3px solid #000; }
+[data-doomsday-stage] .panel:nth-child(1) { left: -1%; clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%); }
+[data-doomsday-stage] .panel:nth-child(2) { left: 31%; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
+[data-doomsday-stage] .panel:nth-child(3) { left: 63%; width: 38%; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%); }
+[data-doomsday-stage] .panel :is(.bg, .fxl) { position: absolute; inset: 0; }
+[data-doomsday-stage] .panel .speed {
+  position: absolute; inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 50% 60%, rgb(255 255 255 / .08) 0 2deg, transparent 2deg 9deg);
+  animation: doomsday-spin 18s linear infinite;
+}
+@keyframes doomsday-spin { to { transform: rotate(360deg); } }
+[data-doomsday-stage] .panel .hero {
+  position: absolute; left: 50%; bottom: -8%; width: var(--close-up); aspect-ratio: 3 / 4;
+  margin-left: calc(var(--close-up) / -2); transform-origin: 50% 100%;
+}
+/* Give the new helmet and trident the full desktop art lane, above the diagonal foot. */
+@media (min-width: 761px) and (min-height: 501px) {
+  [data-doomsday-stage] .panel-full-figure .hero { --close-up: min(300px, 35dvh, 74%); bottom: 3%; }
+}
+[data-doomsday-stage] .panel .cap { position: absolute; inset: 9% 9% auto 12%; z-index: 3; }
+[data-doomsday-stage] .panel .cap small { display: block; font: 700 11px/1.25 ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+[data-doomsday-stage] .panel .cap b { display: block; font: 900 clamp(18px, 2.6vw, 34px)/1.03 var(--font-syne), system-ui; text-transform: uppercase; letter-spacing: -.01em; text-shadow: 0 3px 0 #0006; }
+[data-doomsday-stage] .panel .cap em { display: inline-block; margin-top: 8px; padding: 5px 9px; border-radius: 6px; background: #000a; font: 700 13px/1.3 system-ui; }
+[data-doomsday-stage] [data-doom-role="chapter"] {
+  position: absolute; inset: calc(var(--film-bar) + 12px) 0 auto; z-index: 45; text-align: center;
+  font: 800 12px ui-monospace, monospace; letter-spacing: .4em; color: #cfe3ff; opacity: 0; text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* The ground trembles, not the cast, mask, or player controls. */
+[data-doomsday-stage].doom-standoff .film-landscape { animation: doomsday-tremble 760ms linear; }
+@keyframes doomsday-tremble {
+  0%, 100% { transform: none; }
+  12% { transform: translate(.8px, -.6px) scale(1.008); }
+  24% { transform: translate(-2px, 1.4px) scale(1.012); }
+  36% { transform: translate(1.7px, -1.2px) scale(1.01); }
+  48% { transform: translate(-1.3px, .8px) scale(1.008); }
+  60% { transform: translate(1px, -.7px) scale(1.006); }
+  72% { transform: translate(-.7px, .4px) scale(1.004); }
+  84% { transform: translate(.4px, -.2px) scale(1.002); }
+}
+[data-doomsday-stage] .doom-figure {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(34vw, 42dvh, 380px); aspect-ratio: 380 / 350;
+  filter: drop-shadow(0 12px 26px #020805);
+  animation: doomsday-mask-in 1200ms cubic-bezier(.23, 1, .32, 1) both;
+}
+@keyframes doomsday-mask-in { from { opacity: 0; } to { opacity: 1; } }
+[data-doomsday-stage] .end {
+  --end-top: max(calc(var(--film-bar) + 8px), 12dvh);
+  --end-gap: clamp(5px, 1.4dvh, 13px);
+  position: absolute; inset: 0; z-index: 59; display: grid;
+  align-content: start; justify-items: center;
+  padding: var(--end-top) 16px var(--film-foot, var(--film-bar)); text-align: center;
+  background: #06140d47; backdrop-filter: blur(2px);
+  animation: doomsday-card-in 650ms cubic-bezier(.23, 1, .32, 1) both;
+}
+[data-doomsday-stage] :is(.end-copy, .end-title, .end-footer) {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  align-items: center; gap: var(--end-gap);
+}
+[data-doomsday-stage] .end-copy { padding: 8px; }
+[data-doomsday-stage] .end-copy::before {
+  content: ""; position: absolute; inset: -22px -52px; z-index: -1;
+  background: radial-gradient(ellipse closest-side, #030b08ed 48%, #030b08b3 76%, transparent);
+}
+@keyframes doomsday-card-in { from { opacity: 0; } to { opacity: 1; } }
+[data-doomsday-stage] .end h2 {
+  max-width: 20ch; font: 900 clamp(22px, min(6vw, 6dvh), 66px)/1 Georgia, serif; letter-spacing: .085em;
+  color: #e1f8ea; text-transform: uppercase; text-shadow: 0 3px 40px rgb(57 255 136 / .55); text-wrap: balance;
+}
+[data-doomsday-stage] .end p { color: #c5e3d1; font-size: clamp(12px, 2vw, 15px); letter-spacing: .13em; text-transform: uppercase; }
+[data-doomsday-stage] .end time { white-space: nowrap; }
+[data-doomsday-stage] .end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+[data-doomsday-stage] .end button { min-height: 44px; padding: 0 14px; border: 1px solid #718579; border-radius: 10px; background: #141d18; color: #f0fff5; font-size: 13px; font-weight: 700; }
+[data-doomsday-stage] .end button:first-child { background: #d9f7e4; color: #08170e; }
+[data-doomsday-stage] .end button:focus-visible { outline: 2px solid #2bd47a; outline-offset: 3px; }
+[data-doomsday-stage] .end .credit { max-width: 36ch; margin-top: 8px; color: #a9c0b3; font-size: 12px; letter-spacing: .03em; text-transform: none; }
+
+@media (max-width: 760px), (max-height: 500px) {
+  [data-doomsday-stage] {
+    --char-width: clamp(42px, 14vw, 85px);
+    --formation-top: calc(var(--film-bar) + 51px);
+    --formation-footer: calc(var(--film-foot, var(--film-bar)) + 65px);
+    /* Fit a 16:10 poster plane; its occupied span is ~5–76% up from the foot. */
+    --formation-width: min(calc(100vw - 8px), calc((100dvh - var(--formation-top) - var(--formation-footer)) * 2.2));
+    --formation-bottom: calc(var(--formation-footer) - var(--formation-width) * .03125);
+  }
+  [data-doomsday-stage] .raf-set-lockup { left: 50%; top: calc(var(--film-bar) + 20px); bottom: auto; transform: translateX(-50%); width: min(62vw, 260px); }
+  [data-doomsday-stage] [data-doom-role="trip"] {
+    --panel-cut: clamp(14px, 5.4vw, 28px);
+    inset: calc(var(--film-bar) + 32px) 6px var(--film-foot, var(--film-bar));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  }
+  [data-doomsday-stage] .panel:nth-child(n) {
+    position: relative; inset: auto; width: auto; border: 0; clip-path: none; overflow: visible;
+    display: grid; grid-template-rows: minmax(64px, 1fr) clamp(86px, 30dvh, 190px) minmax(0, 1fr);
+  }
+  /* Cut the backdrop only, so narrow captions and wide props stay intact. */
+  [data-doomsday-stage] .panel-art {
+    --cut-width: calc(2 * var(--panel-cut));
+    position: absolute; inset: 0 calc(-1 * var(--panel-cut));
+    clip-path: polygon(var(--cut-width) 0, 100% 0, calc(100% - var(--cut-width)) 100%, 0 100%);
+  }
+  [data-doomsday-stage] .panel:first-child .panel-art {
+    left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut-width)) 100%, 0 100%);
+  }
+  [data-doomsday-stage] .panel:last-child .panel-art {
+    right: 0; clip-path: polygon(var(--cut-width) 0, 100% 0, 100% 100%, 0 100%);
+  }
+  [data-doomsday-stage] .panel .cap {
+    position: relative; inset: auto; align-self: end; min-width: 0;
+    text-align: center; padding: 0 6px 6px; overflow-wrap: anywhere;
+  }
+  [data-doomsday-stage] .panel .cap b {
+    font: 800 clamp(13px, 3.45vw, 17px)/1.1 system-ui, sans-serif;
+    text-transform: none; letter-spacing: 0;
+  }
+  [data-doomsday-stage] .panel .cap small { display: none; }
+  [data-doomsday-stage] .panel .cap em { font-size: 11px; padding: 3px 5px; margin-top: 5px; }
+  [data-doomsday-stage] .panel .figure-space { position: relative; min-height: 0; min-width: 0; }
+  [data-doomsday-stage] .panel .hero {
+    inset: 0 clamp(6px, 1.8vw, 14px); width: auto; height: auto;
+    margin: 0; aspect-ratio: auto; transform-origin: center;
+  }
+  [data-doomsday-stage] :is(.char, .panel .hero) svg { display: block; overflow: hidden; filter: none; }
+  [data-doomsday-stage] .toon { filter: none; }
+  [data-doomsday-stage] .panel .speed { opacity: .38; }
+  [data-doomsday-stage]:has([data-doom-role="trip"]:not(:empty)) .film-roster { visibility: hidden; }
+  [data-doomsday-stage] .film-roster {
+    /* Scale the desktop 120px figures and their authored slots in the same plane. */
+    --char-width: calc(var(--formation-width) / 12);
+    inset: auto auto var(--formation-bottom) calc(50% - var(--formation-width) / 2);
+    width: var(--formation-width);
+    height: calc(var(--formation-width) * .625);
+  }
+  /* Desktop silhouettes may extend past their own SVG, e.g. Sam's wings. */
+  [data-doomsday-stage] .film-roster .char svg { overflow: visible; }
+  [data-doomsday-stage] .doom-figure { width: min(27vw, 12dvh); }
+  [data-doomsday-stage] .end {
+    --end-top: calc(var(--film-bar) + 4px);
+    --end-gap: 4px;
+    align-content: space-between;
+    padding-bottom: calc(var(--film-foot, var(--film-bar)) + 4px);
+    backdrop-filter: blur(1.25px);
+  }
+  [data-doomsday-stage] .end-copy { display: contents; }
+  [data-doomsday-stage] .end-copy::before { content: none; }
+  [data-doomsday-stage] .end h2, [data-doomsday-stage] .end .credit { max-width: none; }
+  [data-doomsday-stage] .end p { line-height: 1.25; }
+  [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-doomsday-stage] {
+    --formation-width: calc(100vw - 8px);
+    --formation-bottom: 25dvh;
+  }
+  [data-doomsday-stage] .end {
+    --end-top: max(calc(var(--film-bar) + 8px), 12dvh);
+    padding-bottom: max(calc(var(--film-foot, var(--film-bar)) + 8px), 10dvh);
+  }
+  [data-doomsday-stage] .end .credit { max-width: 36ch; }
+}
+@media (max-height: 500px) {
+  [data-doomsday-stage] { --film-foot: clamp(8px, 3dvh, 18px); }
+  [data-doomsday-stage] .doom-figure { width: min(20vw, 28dvh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-doomsday-stage] :is(.bar, .speed) { animation: none; transition: none; }
+  [data-doomsday-stage].doom-standoff .film-landscape { animation: none; }
+}

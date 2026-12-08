@@ -1,22 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
 import Link from "next/link";
-import { SunIcon, MoonIcon } from "@heroicons/react/24/outline";
+import ThemeSwitch from "./ThemeSwitch";
+import Cameo from "./doomsday/Cameo";
+import { useBaseTheme, useDoomsdayPlayback } from "./doomsday-playback";
 
 const Navbar = () => {
-  const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const chooseTheme = useBaseTheme();
+  const playDoomsday = useDoomsdayPlayback();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
 
   const navigation = [
     { name: "About", href: "#about" },
@@ -27,13 +20,13 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9]/90 dark:bg-zinc-950/90 backdrop-blur-md">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+    <nav className="site-header sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9]/90 dark:bg-zinc-950/90 backdrop-blur-md">
+      <div className="site-header-inner max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             aria-label="Raf Maghari, home"
-            className="text-zinc-900 dark:text-white [--rm-cutout:#fafaf9] dark:[--rm-cutout:#18181b]"
+            className="site-header-mark text-zinc-900 dark:text-white [--rm-cutout:#fafaf9] dark:[--rm-cutout:#18181b]"
           >
             <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
               <rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" />
@@ -44,46 +37,25 @@ const Navbar = () => {
             </svg>
           </Link>
 
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
-              >
-                {item.name}
-              </Link>
-            ))}
+          <div className="flex items-center gap-2 md:gap-6 lg:gap-8">
+            <div className="hidden md:flex items-center gap-3 lg:gap-8">
+              {navigation.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
+            <div className="flex items-center">
+              <ThemeSwitch onChoose={chooseTheme} onDoom={button => playDoomsday(button, "takeover")} />
+              <Cameo character="loki" />
+            </div>
             <button
               type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <SunIcon className="h-5 w-5" />
-              ) : (
-                <MoonIcon className="h-5 w-5" />
-              )}
-            </button>
-          </div>
-
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full border border-zinc-200 dark:border-zinc-700"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <SunIcon className="h-5 w-5" />
-              ) : (
-                <MoonIcon className="h-5 w-5" />
-              )}
-            </button>
-            <button
-              type="button"
-              className="p-2 rounded-lg text-zinc-700 dark:text-zinc-300"
+              className="md:hidden min-h-[44px] min-w-[44px] p-2 rounded-lg text-zinc-700 dark:text-zinc-300"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-expanded={isMenuOpen}
               aria-label="Menu"

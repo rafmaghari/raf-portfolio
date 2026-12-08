@@ -1,0 +1,16 @@
+{
+  "firstShowcaseMs": 4300,
+  "showcaseMs": 3100,
+  "revealStepMs": 387.5,
+  "weight": [
+    ["medium", "light", "heavy"],
+    ["heavy", "medium", "light"],
+    ["heavy", "medium", "medium"],
+    ["heavy", "light", "medium"],
+    ["medium", "light", "heavy"],
+    ["heavy", "heavy", "medium"],
+    ["light", "medium", "medium"],
+    ["medium", "light", "heavy"]
+  ],
+  "endCardMs": 35300
+}

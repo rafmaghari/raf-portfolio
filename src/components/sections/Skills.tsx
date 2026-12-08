@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import config from "@/config.json";
 import CoreToolIcon from "@/components/CoreToolIcon";
+import Cameo from "@/components/doomsday/Cameo";
 import styles from "./Skills.module.css";
 
 const { skills } = config;
@@ -22,6 +23,7 @@ export default function Skills() {
           <p>What I build with.</p>
         </header>
 
+        <Cameo character="shuri" />
         <ul className={styles.core} aria-label="Core tools">
           {skills.core.map((tool) => (
             <li

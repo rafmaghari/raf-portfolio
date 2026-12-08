@@ -199,7 +199,6 @@
       {
         "title": "GiftShark",
         "description": "A gifting and donation platform enabling seamless gift-giving experiences. Built with real-time features and comprehensive mailing integrations.",
-        "image": "/project1.jpg",
         "tech": ["Laravel", "React", "Inertia", "AWS", "S3", "Pusher", "MailChimp", "Forge"],
         "link": "#",
         "client": "Gifting/Donation Company"
@@ -207,7 +206,6 @@
       {
         "title": "DotReady",
         "description": "Transportation company monitoring system for tracking driver apprehensions. Features real-time data updates and comprehensive reporting.",
-        "image": "/project2.jpg",
         "tech": ["Laravel", "VueJS", "NodeJS", "Bootstrap"],
         "link": "#",
         "client": "Transportation Company"
@@ -215,7 +213,6 @@
       {
         "title": "Whittaker Properties",
         "description": "Modern directory site with headless CMS integration for property listings. Built with server-side rendering for optimal SEO performance.",
-        "image": "/project3.jpg",
         "tech": ["NextJS", "Vercel", "Sanity.io", "TailwindCSS"],
         "link": "#",
         "client": "Real Estate"
@@ -223,7 +220,6 @@
       {
         "title": "SmartScout Calculator",
         "description": "Calculator tool for analyzing Amazon's latest low inventory data. Helps sellers make informed decisions about stock management.",
-        "image": "/project1.jpg",
         "tech": ["NextJS", "AWS Amplify", "TailwindCSS"],
         "link": "#",
         "client": "E-commerce Tools"
@@ -231,7 +227,6 @@
       {
         "title": "PandaByte",
         "description": "Modern landing page for a software solutions company. Features smooth animations and responsive design.",
-        "image": "/project2.jpg",
         "tech": ["NextJS", "AWS Amplify", "TailwindCSS"],
         "link": "#",
         "client": "Software Company"
@@ -239,7 +234,6 @@
       {
         "title": "Podiem",
         "description": "Comprehensive CRM platform for lead generation with real-time notifications and automated workflows. Part-time DevOps responsibilities included.",
-        "image": "/project3.jpg",
         "tech": ["Laravel", "VueJS", "GCP", "Horizon", "Github Actions", "Pusher"],
         "link": "#",
         "client": "SaaS/CRM"
@@ -247,7 +241,6 @@
       {
         "title": "SugarAndFlour",
         "description": "Upwork-like marketplace platform connecting customers with professional bakers. Features campaign management and real-time messaging.",
-        "image": "/project1.jpg",
         "tech": ["Laravel", "VueJS", "Bootstrap", "Tailwind", "AWS", "S3", "Pusher", "Forge"],
         "link": "#",
         "client": "Marketplace"
@@ -255,7 +248,6 @@
       {
         "title": "Appertiser App",
         "description": "Marketplace platform connecting farmers directly with clients. Streamlines the agricultural supply chain.",
-        "image": "/project2.jpg",
         "tech": ["Laravel", "VueJS"],
         "link": "#",
         "client": "Agriculture Marketplace"

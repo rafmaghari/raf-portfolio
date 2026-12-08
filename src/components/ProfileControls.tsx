@@ -1,10 +1,14 @@
 "use client";
 
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { useRef, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { useTheme } from "next-themes";
 import type { Extra, ExtraState } from "@/components/ProfileExtras";
+import { useDoomsdayPlayback } from "./doomsday-playback";
 
 type ControlKey = "glasses" | "cap" | "family" | Extra;
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; glasses: number; glassesName: string; cap: boolean; family: boolean; extras: ExtraState; onGlasses: () => void; onCap: () => void; onFamily: () => void; onExtra: (key: Extra) => void };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; preview: ReactNode; glasses: number; glassesName: string; cap: boolean; family: boolean; extras: ExtraState; onGlasses: () => void; onCap: () => void; onFamily: () => void; onExtra: (key: Extra) => void };
 const controls: {key: ControlKey; label: string}[] = [
   {key:"glasses",label:"Glasses"},{key:"cap",label:"Cap"},{key:"family",label:"Family"},{key:"headset",label:"Headset"},
   {key:"coffee",label:"Coffee mug"},{key:"laptop",label:"Laptop"},{key:"party",label:"Party mode"},{key:"night",label:"Day/night"},
@@ -36,17 +40,42 @@ function ControlIcon({ name }: { name: ControlKey | "bag" }) {
 }
 
 export default function ProfileControls(props: Props) {
+  const playDoomsday = useDoomsdayPlayback();
+  const { resolvedTheme, setTheme } = useTheme();
+  const bag = useRef<HTMLButtonElement>(null);
+  const doom = resolvedTheme === "doom";
+  const replayFromInventory = () => {
+    if (!bag.current) return;
+    // Release the inventory's focus trap before opening the native film dialog.
+    const trigger = bag.current;
+    flushSync(() => props.onOpenChange(false));
+    playDoomsday(trigger, "inventory");
+  };
   const active = (key: ControlKey) => key === "glasses" ? props.glasses !== 0 : key === "cap" ? props.cap : key === "family" ? props.family : props.extras[key];
   const toggle = (key: ControlKey) => key === "glasses" ? props.onGlasses() : key === "cap" ? props.onCap() : key === "family" ? props.onFamily() : props.onExtra(key);
   const equipped = controls.filter(item => active(item.key)).length;
   return <div className="inventory-anchor">
-    <button type="button" className="inventory-trigger" aria-label="Open inventory" onClick={() => props.onOpenChange(true)}><span className="inventory-trigger-icon"><ControlIcon name="bag" /></span><span><strong>Open inventory</strong><small>{equipped ? `${equipped} equipped` : "16 things to play with"}</small></span><span aria-hidden="true" className="inventory-trigger-arrow">↗</span></button>
+    <button ref={bag} type="button" className="inventory-trigger inventory-open-button" aria-label="Open inventory" onClick={() => props.onOpenChange(true)}><span className="inventory-trigger-icon"><ControlIcon name="bag" /></span><span><strong>Open inventory</strong><small>{equipped ? `${equipped} equipped` : "16 things to play with"}</small></span><span aria-hidden="true" className="inventory-trigger-arrow">↗</span></button>
+    <button type="button" className="inventory-trigger doom-replay" aria-label="Replay Doomsday" onClick={event => playDoomsday(event.currentTarget, "takeover")}>
+      <span className="inventory-trigger-icon theme-doom-icon" aria-hidden="true">☢</span>
+      <span><strong>Replay Doomsday</strong><small className="doom-replay-motion">35 s cinematic</small><small className="doom-replay-still">Still frame · reduced motion</small></span>
+    </button>
     <Dialog open={props.open} onClose={() => props.onOpenChange(false)} className="inventory-dialog">
       <div data-testid="inventory-dismiss" className="inventory-dismiss" aria-hidden="true" onClick={() => props.onOpenChange(false)} />
       <div className="inventory-position"><DialogPanel className="inventory-panel">
         <div className="inventory-heading"><div><p>RAF&apos;S KIT <span>·</span> 16 ITEMS</p><DialogTitle>Inventory<span>.</span></DialogTitle></div><button type="button" className="inventory-close" aria-label="Close inventory" onClick={() => props.onOpenChange(false)}>×</button></div>
         <p className="inventory-description">Pick an item to equip it. Tap again to put it away.</p>
-        <div className="inventory-grid" role="group" aria-label="Portrait items">{controls.map(({key,label}, index) => <button key={key} type="button" className={`inventory-slot rarity-${index % 4}`} aria-pressed={active(key)} aria-label={key === "glasses" ? `Glasses: ${props.glassesName}. Change style` : label} onClick={() => toggle(key)}><span className="inventory-slot-icon"><ControlIcon name={key} /></span><span className="inventory-slot-label">{label}</span><span className="inventory-slot-state" aria-hidden="true">{active(key) ? "Equipped" : "Equip"}</span></button>)}</div>
+        <div className="inventory-doom" role="group" aria-label="Doomsday">
+          <button type="button" className="inventory-doom-theme" aria-label="Doom mode" aria-pressed={doom} onClick={() => setTheme("doom")}>
+            <span className="inventory-doom-icon theme-doom-icon" aria-hidden="true">☢</span>
+            <span><strong>Doom mode</strong><small>{doom ? "Theme active" : "Switch to the battlefield"}</small></span>
+          </button>
+          {doom && <button type="button" className="inventory-doom-replay" onClick={replayFromInventory}>Replay Doomsday</button>}
+        </div>
+        <div className="inventory-content">
+          <div className="inventory-preview">{props.preview}</div>
+          <div className="inventory-grid" role="group" aria-label="Portrait items">{controls.map(({key,label}, index) => <button key={key} type="button" className={`inventory-slot rarity-${index % 4}`} aria-pressed={active(key)} aria-label={key === "glasses" ? `Glasses: ${props.glassesName}. Change style` : label} onClick={() => toggle(key)}><span className="inventory-slot-icon"><ControlIcon name={key} /></span><span className="inventory-slot-label">{label}</span><span className="inventory-slot-state" aria-hidden="true">{active(key) ? "Equipped" : "Equip"}</span></button>)}</div>
+        </div>
       </DialogPanel></div>
     </Dialog>
   </div>;

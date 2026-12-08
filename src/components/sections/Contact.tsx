@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import config from "@/config.json";
+import Cameo from "@/components/doomsday/Cameo";
 
 const { contact } = config;
 
@@ -104,7 +105,10 @@ const Contact = () => {
           className="max-w-xl mx-auto"
         >
           <p className="section-label text-center">Contact</p>
-          <h2 className="heading-secondary text-center mb-4">{contact.title}</h2>
+          <div className="doom-cameo-heading mb-4">
+            <h2 className="heading-secondary text-center">{contact.title}</h2>
+            <Cameo character="namor" />
+          </div>
           <p className="text-center text-zinc-600 dark:text-zinc-400 text-sm mb-10 max-w-md mx-auto">
             Send a message and I&apos;ll get back to you as soon as I can.
           </p>

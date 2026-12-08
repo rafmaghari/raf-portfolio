@@ -7,29 +7,26 @@ const closeTo = (a: {x:number;y:number;width:number;height:number}, b: {x:number
 };
 
 async function toggle(page: Page, name: string) {
-  await page.getByRole('button', {name:'Open inventory'}).click();
   await page.getByRole('dialog', {name:'Inventory'}).getByRole('button', {name, exact:true}).click();
-  await page.getByRole('button', {name:'Close inventory'}).click();
 }
 
 test('roll returns home and DVD stays in bounds before returning home', async ({page}, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/');
   const portrait = page.getByTestId('portrait');
+  await page.getByRole('button', {name:'Open inventory'}).click();
   await expect(portrait).toBeVisible();
   const home = (await portrait.boundingBox())!;
   for (let run = 0; run < 3; run++) {
     await toggle(page, 'Roll');
     if (run === 0) {
-      await page.waitForTimeout(300);
-      const rolling = await portrait.evaluate(element => {
+      await expect.poll(() => portrait.evaluate(element => {
         const matrix = new DOMMatrix(getComputedStyle(element).transform);
-        return { travel: matrix.e, rotation: Math.atan2(matrix.b, matrix.a) };
-      });
-      expect(rolling.travel).toBeGreaterThan(1);
-      expect(Math.abs(rolling.rotation)).toBeGreaterThan(.01);
+        return matrix.e > 1 && Math.abs(Math.atan2(matrix.b, matrix.a)) > .01;
+      }), { intervals: [50, 100, 200] }).toBe(true);
       await page.screenshot({path:info.outputPath('mid-roll.png')});
     }
     await page.waitForTimeout(2400);
@@ -72,6 +69,11 @@ test('roll returns home and DVD stays in bounds before returning home', async ({
   await toggle(page, 'Cap');
   closeTo((await portrait.boundingBox())!, home);
   await page.screenshot({path:info.outputPath('rest.png')});
+  await toggle(page, 'DVD');
+  await expect(badge).toBeVisible();
+  await page.getByRole('button', {name:'Close inventory'}).click();
+  await expect(badge).toHaveCount(0);
+  await expect(portrait).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -80,6 +82,8 @@ test('reduced motion keeps DVD static and roll in place', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   const portrait = page.getByTestId('portrait');
+  await page.getByRole('button', {name:'Open inventory'}).click();
+  await expect(portrait).toBeVisible();
   const home = (await portrait.boundingBox())!;
   await toggle(page, 'Roll');
   closeTo((await portrait.boundingBox())!, home);

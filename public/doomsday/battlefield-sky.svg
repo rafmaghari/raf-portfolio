@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="storm" cx="52%" cy="41%" r="66%">
+      <stop stop-color="#507c63"/><stop offset=".25" stop-color="#2f5546"/><stop offset=".55" stop-color="#1a302c"/><stop offset="1" stop-color="#0b1315"/>
+    </radialGradient>
+    <linearGradient id="high" x2=".25" y2="1">
+      <stop stop-color="#091114"/><stop offset=".6" stop-color="#172725"/><stop offset=".93" stop-color="#355549"/><stop offset="1" stop-color="#659b76" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="low" x2=".15" y2="1">
+      <stop stop-color="#102423" stop-opacity=".89"/><stop offset=".64" stop-color="#2f5144" stop-opacity=".85"/><stop offset="1" stop-color="#76ae84" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="bolt" x2="0" y2="1"><stop stop-color="#a7ffc0" stop-opacity=".1"/><stop offset=".56" stop-color="#c9ffe0"/><stop offset="1" stop-color="#89e7ba" stop-opacity=".15"/></linearGradient>
+    <filter id="soft" x="-.15" y="-.45" width="1.3" height="1.9"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="streak" x="-.15" y="-.45" width="1.3" height="1.9"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="1600" height="800" fill="url(#storm)"/>
+  <g filter="url(#soft)">
+    <path fill="url(#high)" d="M-50-35H1630v231q-117 22-197-17-69 17-146 0-43 13-117 9-53 35-108 29-64 35-152 11-44 15-92 7-63 25-138 8-61 26-142 13-93 14-184-9-63 20-130 8-49-7-111 10-72-22-163-24Z"/>
+    <path fill="#0f1c1e" opacity=".75" d="M-70 34h1740v50q-117-14-216 15-99 4-152 25-107-18-195 17-112-5-182 19-92-8-143 8-115 20-206-3-53 11-110 3-86 7-162-10-119 17-219 0-62-22-155 4Z"/>
+    <path fill="url(#low)" d="M-47 213q107-8 170 24 91-12 171 30 118-9 190 45 84 5 114 31 77-6 168 38-64 11-123 2-99 22-208-15-65 15-132-9-69 13-128-20-87-2-222-38Zm1681-15q-66 15-154 39-67-7-147 26-80 3-132 36-88-3-127 35-74 9-140 42 101 11 172-18 60 6 95-3 109 9 177-24 101 0 256-46Z"/>
+    <path fill="#89bd91" opacity=".18" d="M268 320q109 20 164 3l87 23 77 6 74 27 90 6-94 13-112-12-114-16-81 6Zm700 54 67-24 99-1 68-32 84-2 87-24 155-20-159 54-126 24-119 12-92 27Z"/>
+    <path fill="#87b793" opacity=".15" d="M270 484q213-51 338-46 123-37 224-6 103-13 157 12 181-8 361 41-210-15-377 9-181-7-310 19-135-7-393-29Z"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#9afbba" stroke-width="9" opacity=".34" filter="url(#streak)" d="m543 223-54 52 37-1-55 65 24-4-39 54m753-168-41 47 35-10-62 78 28-11-23 45"/>
+    <path stroke="url(#bolt)" stroke-width="1.55" d="m543 223-54 52 37-1-55 65 24-4-39 54m49-89-42 13-16 19m41 25-28 10-23 25m772-171-41 47 35-10-62 78 28-11-23 45m29-77 40-19 18-24m-67 98 35-8 17-17"/>
+  </g>
+  <path fill="none" stroke="#8fb59d" opacity=".18" filter="url(#streak)" stroke-width="4" d="M20 192q160 24 339 18 120 27 222 38m989-76q-177 67-332 58l-148 38M155 408q190 8 322 51m769-62q134-34 282-43"/>
+</svg>

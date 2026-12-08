@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import config from "@/config.json";
+import Cameo from "@/components/doomsday/Cameo";
 
 const experiences = config.experience.items;
 
@@ -53,6 +54,8 @@ const Experience = () => {
                 <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 tabular-nums md:text-right md:pt-0.5 shrink-0">
                   {exp.period}
                 </p>
+                {index === 0 && <Cameo character="the-thing" />}
+                {index === 1 && <Cameo character="invisible-woman" />}
               </motion.div>
             ))}
           </div>
