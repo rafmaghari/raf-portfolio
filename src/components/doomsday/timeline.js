@@ -1,4 +1,5 @@
 import { rafChibi } from './raf-chibi';
+import { firstShowcaseMs, showcaseMs, revealStepMs, endCardMs } from './reveal-beats.json';
 
 // Chibi art, cast positions and shot timings from the Doomsday v5 prototype.
 function chibi(o, compact = false){
@@ -132,8 +133,9 @@ const BEATS=[
  * from the authored cast below, never from visitor input.
  * @param {HTMLDivElement} stage
  * @param {() => void} onComplete
+ * @param {() => number | null} readScoreTime Film seconds, excluding the takeover.
  */
-export function playCinematic(stage, onComplete) {
+export function playCinematic(stage, onComplete, readScoreTime) {
   const $ = role => stage.querySelector(`[data-doom-role="${role}"]`);
   const cam = $('cam'), cast = $('cast'), trip = $('trip'), flash = $('flash');
   const compact = window.matchMedia('(max-width: 760px), (max-height: 500px)');
@@ -145,6 +147,17 @@ export function playCinematic(stage, onComplete) {
   mask.src = '/doomsday/mask.svg';
   const timers = [];
   const T = (fn, ms) => timers.push(window.setTimeout(fn, ms));
+  const origin = performance.now();
+  function onBeat(fn, target) {
+    // Sample the actual media clock shortly before a cue. If audio is absent
+    // or stalled, the film keeps running and still hits the nominal visual beat.
+    T(() => {
+      const elapsed = performance.now() - origin;
+      const score = readScoreTime();
+      const clock = score !== null && Math.abs(score * 1000 - elapsed) < 500 ? score * 1000 : elapsed;
+      T(fn, Math.max(0, target - clock));
+    }, target - 115);
+  }
   const ease = 'cubic-bezier(.2,.8,.2,1)';
   const clearTrip = () => {
     trip.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
@@ -221,7 +234,7 @@ export function playCinematic(stage, onComplete) {
 
   /* ---------- a beat: three close-up panels, then each hero takes their spot ---------- */
   function beat(b,t0){
-    T(()=>{
+    onBeat(()=>{
       const ch=$('chapter');ch.textContent=b.chapter;ch.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'});
       clearTrip();
       b.heroes.forEach((p,i)=>{
@@ -234,18 +247,21 @@ export function playCinematic(stage, onComplete) {
         const pn = el('div', 'panel', content);
         trip.appendChild(pn);
         const h = pn.querySelector('.hero'), fx = pn.querySelector('.fxl');
+        const delay = i * revealStepMs;
+        // Both layouts become visible on the same musical subdivision. Avoid a
+        // long off-screen lead-in on desktop: the hero should land with the sound.
+        pn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay, easing: ease, fill: 'backwards' });
         if (compact.matches) {
           // Travel stays inside the artwork lane; the caption never follows the figure.
-          pn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', fill: 'backwards' });
-          h.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 720, easing: 'ease-out' });
+          h.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 720, delay, easing: 'ease-out' });
           fx.style.background = `radial-gradient(ellipse, ${p.bg[1]}88, transparent 67%)`;
           fx.animate([{ opacity: 0, transform: 'scale(.72)' }, { opacity: .8, offset: .32 }, { opacity: 0, transform: 'scale(1.08)' }], {
-            duration: 1500, delay: 230 + i * 140, fill: 'both', easing: 'ease-out',
+            duration: 1500, delay: delay + 200, fill: 'both', easing: 'ease-out',
           });
         } else {
-          pn.animate([{transform:`translateY(${i%2?'':'-'}110%)`},{transform:'translateY(0)'}],{duration:420,delay:i*140,easing:ease,fill:'backwards'});
-          h.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:2200,delay:i*140,easing:'ease-out'});
-          T(()=>power(p,h,fx),i*140+250);
+          pn.animate([{transform:`translateY(${i%2?'':'-'}14%)`},{transform:'translateY(0)'}],{duration:420,delay,easing:ease,fill:'backwards'});
+          h.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:1300,delay,easing:'ease-out'});
+          T(()=>power(p,h,fx),delay+170);
         }
       });
     },t0);
@@ -291,8 +307,8 @@ export function playCinematic(stage, onComplete) {
       [...'To me, my X-Men!'].forEach((ch,i)=>T(()=>b.textContent+=ch,120+i*55));},2100);
     T(()=>{$('bubble').animate([{transform:'scale(1)',opacity:1},{transform:'scale(.94)',opacity:0}],{duration:220,fill:'forwards'});cam.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,easing:ease,fill:'forwards'})},3700);
     T(() => { if (compact.matches) raf.remove(); }, 4100);
-    let t=4300;
-    BEATS.forEach(b=>{beat(b,t);t+=3100});
+    let t = firstShowcaseMs;
+    BEATS.forEach(b => { beat(b, t); t += showcaseMs; });
     // Hold the finished formation, without Raf, before the first finale transition.
     T(() => {
       clearTrip();
@@ -302,13 +318,13 @@ export function playCinematic(stage, onComplete) {
     // Film 29.8 s: darkness first. Build green light before the 31.5 s rumble and reveal.
     T(() => stage.classList.add('doom-dim'), t + 700);
     T(() => stage.classList.add('doom-glow'), t + 1450);
-    T(() => {
+    onBeat(() => {
       // Reveal Doom behind the same formation; never replace or reposition the cast.
       cam.insertBefore(mask, cast);
       stage.classList.add('doom-standoff');
     }, t + 2400);
     // The title lands on the 35.3 s hit, over the live, stationary tableau.
-    T(onComplete, t + 6200);
+    onBeat(onComplete, endCardMs);
   }
 
   run();

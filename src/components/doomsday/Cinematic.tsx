@@ -5,8 +5,8 @@ import { playCinematic } from "./timeline";
 import { rafLockup } from "./raf-chibi";
 import "./cinematic.css";
 
-export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automatic }: {
-  onExit: () => void; focusExit: () => void; cueFilm: () => void; onReplay: () => void; automatic: boolean;
+export default function Cinematic({ onExit, focusExit, cueFilm, readScoreTime, onReplay, automatic }: {
+  onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; onReplay: () => void; automatic: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -15,8 +15,8 @@ export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automa
 
   useEffect(() => {
     cueFilm();
-    return playCinematic(stage.current!, () => setFinished(true));
-  }, [cueFilm, take]);
+    return playCinematic(stage.current!, () => setFinished(true), readScoreTime);
+  }, [cueFilm, readScoreTime, take]);
   useEffect(() => {
     if (finished) back.current?.focus();
   }, [finished]);

@@ -76,5 +76,10 @@ export function useDoomsdaySound() {
     cue.current = null;
     media.current?.pause();
   }, []);
-  return { media, on, start, cueFilm, align, toggle, stop };
+  const readScoreTime = useCallback(() => {
+    const audio = media.current;
+    return audio && !audio.seeking && !audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+      ? audio.currentTime - TAKEOVER_SECONDS : null;
+  }, []);
+  return { media, on, start, cueFilm, align, toggle, stop, readScoreTime };
 }
