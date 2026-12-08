@@ -46,6 +46,9 @@ export function useDoomsdaySound() {
       play(audio);
       return;
     }
+    // Authorize this element on the tap, before the score can outlast WebKit's activation window.
+    // The same element resumes from the blob once it is ready; setting src can abort this first call.
+    if (!audio.muted) play(audio);
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -74,7 +77,7 @@ export function useDoomsdaySound() {
     audio.muted = !audio.muted;
     setOn(!audio.muted);
     try { localStorage.setItem(SOUND_KEY, audio.muted ? "off" : "on"); } catch { /* unavailable storage */ }
-    if (!audio.muted && source.current && !audio.ended) play(audio);
+    if (!audio.muted && !audio.ended) play(audio);
   }, [play]);
   const fadeOut = useCallback((duration: number) => {
     const audio = media.current;
