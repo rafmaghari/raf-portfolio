@@ -44,7 +44,7 @@ export default function ProfileControls(props: Props) {
   const equipped = controls.filter(item => active(item.key)).length;
   return <div className="inventory-anchor">
     <button type="button" className="inventory-trigger inventory-open-button" aria-label="Open inventory" onClick={() => props.onOpenChange(true)}><span className="inventory-trigger-icon"><ControlIcon name="bag" /></span><span><strong>Open inventory</strong><small>{equipped ? `${equipped} equipped` : "16 things to play with"}</small></span><span aria-hidden="true" className="inventory-trigger-arrow">↗</span></button>
-    <button type="button" className="inventory-trigger doom-replay" aria-label="Replay Doomsday" onClick={event => playDoomsday(event.currentTarget)}>
+    <button type="button" className="inventory-trigger doom-replay" aria-label="Replay Doomsday" onClick={event => playDoomsday(event.currentTarget, "takeover")}>
       <span className="inventory-trigger-icon theme-doom-icon" aria-hidden="true">☢</span>
       <span><strong>Replay Doomsday</strong><small className="doom-replay-motion">35 s cinematic</small><small className="doom-replay-still">Still frame · reduced motion</small></span>
     </button>

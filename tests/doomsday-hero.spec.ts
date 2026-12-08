@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './doomsday-season';
 
 const hero = '.profile-hero';
 const identity = '.profile-identity';

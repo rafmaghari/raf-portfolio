@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './doomsday-season';
 
 const reveals = [
   'Cyclops', 'Professor X', 'Magneto', 'Beast', 'Nightcrawler', 'Mystique',

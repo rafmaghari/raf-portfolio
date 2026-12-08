@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './doomsday-season';
 
 test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'light', reducedMotion: 'no-preference' });
 
@@ -17,11 +17,14 @@ test('the green wash moves across the original portfolio before the muted film p
   await takeover.waitFor();
   const frames = await takeover.evaluateHandle(layer => {
     const snapshots = new Map<string, { y: number; land: number; mask: number; opening: boolean }>();
-    const start = performance.getEntriesByName('doom-takeover-start')[0].startTime;
+    let presence: Animation | undefined;
     const sample = () => {
       if (!layer.isConnected) return;
-      const elapsed = performance.now() - start;
-      const name = elapsed < 700 ? 'early' : elapsed >= 1650 && elapsed < 1950 ? 'middle' : elapsed >= 3000 ? 'late' : null;
+      requestAnimationFrame(sample);
+      presence ??= layer.getAnimations().find(animation => animation instanceof CSSAnimation && animation.animationName === 'doom-takeover-presence');
+      const elapsed = presence?.currentTime;
+      if (typeof elapsed !== 'number') return;
+      const name = elapsed < 700 ? 'early' : elapsed >= 1650 && elapsed < 1950 ? 'middle' : elapsed >= 3050 ? 'late' : null;
       if (name && !snapshots.has(name)) {
         const wash = getComputedStyle(layer, '::before');
         snapshots.set(name, {
@@ -31,7 +34,6 @@ test('the green wash moves across the original portfolio before the muted film p
           opening: document.documentElement.hasAttribute('data-doom-opening'),
         });
       }
-      requestAnimationFrame(sample);
     };
     requestAnimationFrame(sample);
     return snapshots;

@@ -2,10 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, INTRO_SEEN } from "./doomsday/intro";
+import { DOOM_RETIRE_THEME, DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, INTRO_SEEN } from "./doomsday/intro";
 import { useDoomsdaySound } from "./doomsday/useDoomsdaySound";
 
-const PlaybackContext = createContext<(trigger: HTMLElement) => void>(() => {});
+const PlaybackContext = createContext<(trigger: HTMLElement, entry?: "film" | "takeover") => void>(() => {});
 type Session = { trigger: HTMLElement | null };
 type FilmProps = { onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void; automatic: boolean };
 
@@ -20,7 +20,7 @@ function rememberIntro() {
 export function DoomsdayPlayback({ children }: { children: ReactNode }) {
   const { setTheme } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
-  const [taking, setTaking] = useState(false);
+  const [taking, setTaking] = useState<Session | null>(null);
   const [still, setStill] = useState(false);
   const skipButton = useRef<HTMLButtonElement>(null);
   const { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut } = useDoomsdaySound();
@@ -32,12 +32,55 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     setTheme("doom");
   }, [setTheme]);
   const close = useCallback(() => { stop(); setSession(null); }, [stop]);
-  const skip = useCallback(() => {
+  const skip = useCallback((trigger?: HTMLElement | null) => {
     stop();
     settle();
-    setTaking(false);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(".doom-entry")?.focus({ preventScroll: true }));
+    setTaking(null);
+    requestAnimationFrame(() => (trigger ?? document.querySelector<HTMLElement>(".doom-entry"))?.focus({ preventScroll: true }));
   }, [settle, stop]);
+  const retireIfDue = useCallback(() => {
+    const root = document.documentElement;
+    if (root.hasAttribute("data-doom-retired")) return true;
+    if (Date.now() < DOOM_TAKEOVER_CUTOFF) return false;
+    root.dataset.doomRetired = "";
+    if (root.dataset.doomIntro === "taking") {
+      stop();
+      setTaking(null);
+    }
+    delete root.dataset.doomIntro;
+    delete root.dataset.doomOpening;
+    if (DOOM_RETIRE_THEME) {
+      root.dataset.doomThemeRetired = "";
+      if (root.classList.contains("doom")) setTheme("system");
+    }
+    return true;
+  }, [setTheme, stop]);
+  useEffect(() => {
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!retireIfDue()) {
+        // setTimeout stops accepting positive delays above a signed 32-bit integer.
+        timer = window.setTimeout(schedule, Math.min(DOOM_TAKEOVER_CUTOFF - Date.now() + 1, 2_147_483_647));
+      }
+    };
+    schedule();
+    window.addEventListener("pageshow", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [retireIfDue]);
+  const beginTakeover = useCallback((trigger: HTMLElement | null) => {
+    document.documentElement.dataset.doomIntro = "taking";
+    rememberIntro();
+    performance.mark("doom-takeover-start");
+    setTaking({ trigger });
+    start(trigger ? "takeover" : "idle");
+    void import("./doomsday/Cinematic").catch(() => {});
+  }, [start]);
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.doomIntro === "skip") { skip(); return; }
@@ -48,15 +91,15 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       rememberIntro();
     };
     const interrupt = (event: Event) => {
-      const phase = root.dataset.doomIntro;
-      if (event instanceof KeyboardEvent && event.key === "Escape" && (phase === "pending" || phase === "taking")) {
+      if (root.dataset.doomIntro !== "pending") return;
+      if (event instanceof KeyboardEvent && event.key === "Escape") {
         event.preventDefault();
         skip();
-      } else if (phase === "pending" && !(event.target as Element | null)?.closest?.("[data-doom-intro-control]")) cancel();
+      } else if (!(event.target as Element | null)?.closest?.("[data-doom-intro-control]")) cancel();
     };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduce = () => {
-      if (motion.matches && (root.dataset.doomIntro === "pending" || root.dataset.doomIntro === "taking")) skip();
+      if (motion.matches && root.dataset.doomIntro === "pending") skip();
     };
     const options = { signal: controller.signal, capture: true, passive: true };
     for (const event of ["pointerdown", "wheel", "scroll"]) document.addEventListener(event, interrupt, options);
@@ -66,44 +109,60 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     reduce();
     const origin = performance.getEntriesByName(INTRO_ORIGIN, "mark")[0]?.startTime ?? performance.now();
     const timer = window.setTimeout(() => {
-      if (root.dataset.doomIntro !== "pending") return;
+      if (retireIfDue() || root.dataset.doomIntro !== "pending") return;
       if (document.hidden || window.scrollY > 0) { cancel(); return; }
-      root.dataset.doomIntro = "taking";
-      rememberIntro();
-      performance.mark("doom-takeover-start");
-      setTaking(true);
-      start(true);
-      void import("./doomsday/Cinematic").catch(() => {});
+      beginTakeover(null);
     }, Math.max(0, origin + INTRO_DELAY_MS - performance.now()));
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [skip, start]);
-  useLayoutEffect(() => { if (taking) skipButton.current?.focus({ preventScroll: true }); }, [taking]);
+  }, [beginTakeover, retireIfDue, skip]);
+  useLayoutEffect(() => {
+    if (!taking) return;
+    skipButton.current?.focus({ preventScroll: true });
+    const controller = new AbortController();
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const options = { signal: controller.signal, capture: true };
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      skip(taking.trigger);
+    }, options);
+    const reduce = () => { if (motion.matches) skip(taking.trigger); };
+    motion.addEventListener("change", reduce, options);
+    reduce();
+    return () => controller.abort();
+  }, [skip, taking]);
   const finish = useCallback(() => {
-    if (document.documentElement.dataset.doomIntro !== "taking") return;
-    setTaking(false);
-    setSession({ trigger: null });
-  }, []);
-  const play = useCallback((button: HTMLElement) => {
+    const root = document.documentElement;
+    if (retireIfDue() || !taking || root.dataset.doomIntro !== "taking") return;
+    delete root.dataset.doomIntro;
+    setTaking(null);
+    setSession(taking);
+  }, [retireIfDue, taking]);
+  const play = useCallback((button: HTMLElement, entry: "film" | "takeover" = "film") => {
+    if (retireIfDue() && (entry === "takeover" || DOOM_RETIRE_THEME)) return;
     settle();
-    setTaking(false);
+    setTaking(null);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setStill(true);
       return;
     }
     setStill(false);
-    start(false);
-    setSession({ trigger: button });
-  }, [settle, start]);
+    if (entry === "takeover") beginTakeover(button);
+    else {
+      start("film");
+      setSession({ trigger: button });
+    }
+  }, [beginTakeover, retireIfDue, settle, start]);
   const replay = useCallback(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       close();
       setStill(true);
-    } else start(false);
+    } else start("film");
   }, [close, start]);
 
   return (
     <PlaybackContext.Provider value={play}>
-      <div className="doom-page" inert={taking}>{children}</div>
+      <div className="doom-page" inert={!!taking}>{children}</div>
       <audio ref={media} preload="none" onLoadedMetadata={align} data-doom-audio hidden />
       {taking && <div className="doom-takeover" aria-hidden="true" onAnimationEnd={event => {
         if (event.target === event.currentTarget && event.animationName === "doom-takeover-presence") finish();
@@ -114,7 +173,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
         </svg>
         <div className="doom-takeover-mask" />
       </div>}
-      <button ref={skipButton} type="button" className="doom-intro-skip" data-doom-intro-control onClick={skip}>Skip Doomsday</button>
+      <button ref={skipButton} type="button" className="doom-intro-skip" data-doom-intro-control onClick={() => skip(taking?.trigger)}>Skip Doomsday</button>
       {taking && <SoundToggle on={on} toggle={toggle} />}
       <div className="sr-only doom-still-status" role="status">{still ? "Reduced motion is on. Showing the Doomsday still." : ""}</div>
       {session && <PlaybackDialog session={session} settle={settle} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={replay} />}

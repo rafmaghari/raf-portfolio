@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './doomsday-season';
 
 const phoneSizes = [[360, 740], [390, 844], [430, 932], [740, 360], [568, 320]] as const;
 

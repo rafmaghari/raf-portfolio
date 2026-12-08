@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './doomsday-season';
 
 const doomButton = (page: Page) => page.getByRole('button', { name: 'Doomsday mode', exact: true });
 const emblem = (page: Page) => page.getByRole('button', { name: 'Doomsday Play cinematic', exact: true });

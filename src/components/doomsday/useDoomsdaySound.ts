@@ -31,16 +31,16 @@ export function useDoomsdaySound() {
       void audio.play().catch(() => {});
     });
   }, []);
-  const start = useCallback((fromIntro: boolean) => {
+  const start = useCallback((entry: "idle" | "takeover" | "film") => {
     const audio = media.current!;
     let choice: string | null = null;
     try { choice = localStorage.getItem(SOUND_KEY); } catch { /* unavailable storage */ }
     cancelAnimationFrame(fadeFrame.current);
     audio.volume = 1;
     // An idle takeover always starts silent, even on a page with prior activation.
-    audio.muted = fromIntro || choice !== "on";
+    audio.muted = entry === "idle" || choice !== "on";
     setOn(!audio.muted);
-    cue.current = { offset: fromIntro ? 0 : TAKEOVER_SECONDS, at: performance.now() };
+    cue.current = { offset: entry === "film" ? TAKEOVER_SECONDS : 0, at: performance.now() };
     if (source.current) {
       align();
       play(audio);

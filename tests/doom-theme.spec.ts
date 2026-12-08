@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './doomsday-season';
 
 test.use({ colorScheme: 'light', reducedMotion: 'reduce' });
 

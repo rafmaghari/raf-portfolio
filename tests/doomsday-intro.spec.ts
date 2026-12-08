@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, seasonDate, type Page } from './doomsday-season';
 
 const portrait = (page: Page) => page.getByRole('img', { name: 'Raf Maghari smiling' });
 const skip = (page: Page) => page.getByRole('button', { name: 'Skip Doomsday' });
@@ -42,7 +42,7 @@ test('Skip works before the client bundle hydrates', async ({ page }) => {
 });
 
 test('scroll, pointer and keyboard interaction leave the opening page in place', async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: seasonDate });
   for (const action of ['scroll', 'pointer', 'key']) {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(portrait(page)).toBeVisible();

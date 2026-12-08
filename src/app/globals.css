@@ -227,7 +227,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .profile-hero { --battlefield-play-state: paused; }
   .profile-hero[data-battlefield-active] { --battlefield-play-state: running; }
-  body:has(.doomsday-player[open], .inventory-dialog) .profile-hero { --battlefield-play-state: paused; }
+  body:has(.doom-takeover, .doomsday-player[open], .inventory-dialog) .profile-hero { --battlefield-play-state: paused; }
   .doom-entry-mask {
     animation: doom-mask-reveal 920ms cubic-bezier(.23, 1, .32, 1) both, doom-mask-breathe 7.5s 2.4s ease-in-out infinite;
     animation-play-state: var(--battlefield-play-state);
@@ -282,8 +282,8 @@
   background: rgb(var(--theme-zinc-950));
   box-shadow: 0 8px 26px rgb(43 212 122 / .18);
 }
-.inventory-trigger.doom-replay, .doom .inventory-open-button, .doom-replay .doom-replay-still { display: none; }
-.doom .inventory-trigger.doom-replay { display: flex; }
+.inventory-trigger.doom-replay, .doom:not([data-doom-retired]) .inventory-open-button, .doom-replay .doom-replay-still { display: none; }
+.doom:not([data-doom-retired]) .inventory-trigger.doom-replay { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   .doom-replay .doom-replay-motion { display: none; }
   .doom-replay .doom-replay-still { display: block; }
