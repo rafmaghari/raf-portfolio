@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SCORE_FILM_OFFSET_SECONDS } from "./intro";
 
 const SOUND_KEY = "doom-sound";
+export type ScoreEntry = "idle" | "start" | "takeover" | "film";
 
 export function useDoomsdaySound() {
   const media = useRef<HTMLAudioElement>(null);
@@ -89,14 +90,15 @@ export function useDoomsdaySound() {
     if (media.current) media.current.muted = true;
     setOn(false);
   }, []);
-  const start = useCallback((entry: "idle" | "takeover" | "film", waitForFilm = false) => {
+  const start = useCallback((entry: ScoreEntry, waitForFilm = false) => {
     const audio = media.current!;
     let choice: string | null = null;
     try { choice = localStorage.getItem(SOUND_KEY); } catch { /* unavailable storage */ }
     cancelAnimationFrame(fadeFrame.current);
     audio.volume = 1;
-    // An idle takeover always starts silent, even on a page with prior activation.
-    audio.muted = entry === "idle" || choice !== "on";
+    // The explicit Start tap enables sound by default. Idle stays silent,
+    // Replay still uses the saved choice, and saved Sound off wins on Start.
+    audio.muted = entry === "idle" || (entry === "start" ? choice === "off" : choice !== "on");
     setOn(!audio.muted);
     cue.current = waitForFilm ? null : { offset: entry === "film" ? SCORE_FILM_OFFSET_SECONDS : 0, at: performance.now() };
     // Prime the same element on the tap even when its blob has not arrived yet.

@@ -1,5 +1,25 @@
 import { expect, test } from './doomsday-season';
 
+for (const savedOff of [false, true]) {
+  test(`explicit Start ${savedOff ? 'honors saved Sound off' : 'plays sound on a fresh visit'}`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(off => {
+      localStorage.setItem('doom-takeover-optout', '1');
+      if (off) localStorage.setItem('doom-sound', 'off');
+      else localStorage.removeItem('doom-sound');
+    }, savedOff);
+    await page.goto('/');
+    const start = page.getByRole('button', { name: 'Start Doomsday', exact: true });
+    if (testInfo.project.use.hasTouch) await start.tap();
+    else await start.click();
+    await expect(page.locator('[data-doomsday-stage]')).toBeVisible();
+    const audio = page.locator('[data-doom-audio]');
+    await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused ? 0 : element.currentTime)).toBeGreaterThan(3.6);
+    await expect(audio).toHaveJSProperty('muted', savedOff);
+    await expect(page.getByRole('dialog').getByRole('button', { name: savedOff ? 'Sound on' : 'Sound off', exact: true })).toBeVisible();
+  });
+}
+
 for (const saved of [true, false]) {
   test(`${saved ? 'manual entry with saved sound' : 'Sound on'} keeps the tap while the first score is still loading`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });

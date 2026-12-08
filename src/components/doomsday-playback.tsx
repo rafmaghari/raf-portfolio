@@ -3,12 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, TAKEOVER_OPT_OUT } from "./doomsday/intro";
-import { useDoomsdaySound } from "./doomsday/useDoomsdaySound";
+import { useDoomsdaySound, type ScoreEntry } from "./doomsday/useDoomsdaySound";
 import { prepareFilm, type FilmPreparation } from "./doomsday/prepareFilm";
 import Takeover from "./doomsday/Takeover";
 import ThemeSwitch, { type BaseTheme } from "./ThemeSwitch";
 
-type Entry = "takeover" | "inventory";
+type Entry = "start" | "takeover" | "inventory";
 const PlaybackContext = createContext<(trigger: HTMLElement, entry: Entry) => void>(() => {});
 const BaseThemeContext = createContext<(theme: BaseTheme) => void>(() => {});
 type Session = { trigger: HTMLElement | null; preparation: FilmPreparation };
@@ -62,7 +62,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     stop(true);
   }, [stop]);
   useEffect(() => () => preparation.current?.cancel(), []);
-  const prepare = useCallback((entry: "idle" | "takeover" | "film", waitForFilm = false) => {
+  const prepare = useCallback((entry: ScoreEntry, waitForFilm = false) => {
     preparation.current?.cancel();
     return preparation.current = prepareFilm(start(entry, waitForFilm));
   }, [start]);
@@ -125,13 +125,13 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", schedule);
     };
   }, [retireIfDue]);
-  const beginTakeover = useCallback((trigger: HTMLElement | null) => {
+  const beginTakeover = useCallback((trigger: HTMLElement | null, entry: ScoreEntry) => {
     document.documentElement.dataset.doomIntro = "taking";
     performance.mark("doom-takeover-start");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pill = page.current?.querySelector(".theme-switch")?.getBoundingClientRect();
     setTaking({ trigger, reduced, pill: pill ? { top: pill.top, right: window.innerWidth - pill.right } : null });
-    if (!reduced) prepare(trigger ? "takeover" : "idle");
+    if (!reduced) prepare(entry);
   }, [prepare]);
   useEffect(() => {
     const root = document.documentElement;
@@ -154,7 +154,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => {
       if (retireIfDue() || root.dataset.doomIntro !== "pending") return;
       if (document.hidden || window.scrollY > 0) { cancel(); return; }
-      beginTakeover(null);
+      beginTakeover(null, "idle");
     }, Math.max(0, origin + INTRO_DELAY_MS - performance.now()));
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [beginTakeover, retireIfDue, skip]);
@@ -192,11 +192,11 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     if (preparation.current) setSession({ trigger: taking.trigger, preparation: preparation.current });
   }, [retireIfDue, skip, taking]);
   const play = useCallback((button: HTMLElement, entry: Entry) => {
-    if (retireIfDue() && entry === "takeover") return;
+    if (retireIfDue() && entry !== "inventory") return;
     settle();
     setTaking(null);
     setStill(false);
-    if (entry === "takeover") beginTakeover(button);
+    if (entry !== "inventory") beginTakeover(button, entry);
     else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setStill(true);
       focusPortfolio(button, ".inventory-open-button");
