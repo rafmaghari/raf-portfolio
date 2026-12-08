@@ -33,9 +33,9 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(dialog.getByRole('button', { name: 'Exit (Esc)' })).toBeFocused();
   const raf = dialog.locator('[data-doom-raf="front"] img');
   await expect(raf).toHaveCount(1);
-  await expect(raf).toHaveAttribute('src', '/doomsday/ccc/raf-front.webp');
+  await expect(raf).toHaveAttribute('src', '/doomsday/ccc/raf-arnis.webp');
   await expect.poll(() => [...brandAssets].sort()).toEqual([
-    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/raf-front.webp',
+    '/doomsday/ccc/lockup-A3-dark.svg', '/doomsday/ccc/raf-arnis.webp',
   ]);
   expect(await raf.evaluate(async (image: HTMLImageElement) => {
     await image.decode();
