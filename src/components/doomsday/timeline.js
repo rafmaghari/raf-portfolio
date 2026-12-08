@@ -299,23 +299,16 @@ export function playCinematic(stage, onComplete) {
       raf.remove();
       stage.classList.add('doom-finale');
     }, t);
+    // Film 29.8 s: darkness first. Build green light before the 31.5 s rumble and reveal.
+    T(() => stage.classList.add('doom-dim'), t + 700);
+    T(() => stage.classList.add('doom-glow'), t + 1450);
     T(() => {
       // Reveal Doom behind the same formation; never replace or reposition the cast.
       cam.insertBefore(mask, cast);
       stage.classList.add('doom-standoff');
-      doFlash('#b8ffd6', .25, 900);
-      mask.animate([{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], {
-        duration: 1500, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards',
-      });
     }, t + 2400);
-    T(() => {
-      for (const layer of [cast, mask]) layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, fill: 'forwards' });
-    }, t + 5860);
-    T(() => {
-      mask.remove();
-      cast.replaceChildren();
-      onComplete();
-    }, t + 6200);
+    // The title lands on the 35.3 s hit, over the live, stationary tableau.
+    T(onComplete, t + 6200);
   }
 
   run();
@@ -327,6 +320,6 @@ export function playCinematic(stage, onComplete) {
     clearTrip();
     $('chapter').textContent = '';
     $('bubble').textContent = '';
-    stage.classList.remove('cine', 'doom-finale', 'doom-standoff');
+    stage.classList.remove('cine', 'doom-finale', 'doom-dim', 'doom-glow', 'doom-standoff');
   };
 }

@@ -29,10 +29,15 @@
 }
 [data-doomsday-stage] .film-landscape::after {
   content: ""; position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(ellipse at 27% 32%, #1e835e66, transparent 53%),
-    radial-gradient(ellipse at 79% 27%, #1677ad52, transparent 45%),
-    linear-gradient(0deg, #04091d70, transparent 50%);
+  background: radial-gradient(ellipse at 50% 45%, #81d9ac86, #07130e9c 58%, #020805c9);
 }
+[data-doomsday-stage] .film-dim {
+  position: absolute; inset: 0; z-index: 2; background: #020604; opacity: 0;
+  pointer-events: none;
+}
+[data-doomsday-stage].doom-dim .film-dim { opacity: .84; transition: opacity 570ms ease; }
+[data-doomsday-stage].doom-glow .film-dim { opacity: .1; transition-duration: 1420ms; }
+[data-doomsday-stage].doom-glow .film-landscape::after { opacity: 1; transition: opacity 1420ms ease; }
 [data-doomsday-stage] .film-roster { position: absolute; inset: 0; }
 [data-doomsday-stage] .char {
   position: absolute; width: var(--char-width, 120px); aspect-ratio: 3 / 4;
@@ -91,21 +96,42 @@
   pointer-events: none;
 }
 
-[data-doomsday-stage].doom-standoff .film-landscape::after {
-  opacity: 1;
-  background: radial-gradient(ellipse at 50% 45%, #81d9ac70, #07130edb 53%, #020805);
+/* The ground trembles, not the cast, mask, or player controls. */
+[data-doomsday-stage].doom-standoff .film-landscape { animation: doomsday-tremble 760ms linear; }
+@keyframes doomsday-tremble {
+  0%, 100% { transform: none; }
+  12% { transform: translate(.8px, -.6px) scale(1.008); }
+  24% { transform: translate(-2px, 1.4px) scale(1.012); }
+  36% { transform: translate(1.7px, -1.2px) scale(1.01); }
+  48% { transform: translate(-1.3px, .8px) scale(1.008); }
+  60% { transform: translate(1px, -.7px) scale(1.006); }
+  72% { transform: translate(-.7px, .4px) scale(1.004); }
+  84% { transform: translate(.4px, -.2px) scale(1.002); }
 }
 [data-doomsday-stage] .doom-figure {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   width: min(34vw, 42dvh, 380px); aspect-ratio: 380 / 350;
   filter: drop-shadow(0 12px 26px #020805);
+  animation: doomsday-mask-in 1200ms cubic-bezier(.23, 1, .32, 1) both;
 }
+@keyframes doomsday-mask-in { from { opacity: 0; } to { opacity: 1; } }
 [data-doomsday-stage] .end {
-  position: absolute; inset: 0; z-index: 59; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; gap: clamp(5px, 1.4dvh, 13px);
-  padding: var(--film-bar) 16px var(--film-foot, var(--film-bar)); text-align: center;
-  background: radial-gradient(ellipse at center, #071b14bf, #020805ed 67%);
-  animation: doomsday-card-in 800ms cubic-bezier(.23, 1, .32, 1) both;
+  --end-top: max(calc(var(--film-bar) + 8px), 12dvh);
+  --end-gap: clamp(5px, 1.4dvh, 13px);
+  position: absolute; inset: 0; z-index: 59; display: grid;
+  align-content: start; justify-items: center;
+  padding: var(--end-top) 16px var(--film-foot, var(--film-bar)); text-align: center;
+  background: #06140d47; backdrop-filter: blur(2px);
+  animation: doomsday-card-in 650ms cubic-bezier(.23, 1, .32, 1) both;
+}
+[data-doomsday-stage] :is(.end-copy, .end-title, .end-footer) {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  align-items: center; gap: var(--end-gap);
+}
+[data-doomsday-stage] .end-copy { padding: 8px; }
+[data-doomsday-stage] .end-copy::before {
+  content: ""; position: absolute; inset: -22px -52px; z-index: -1;
+  background: radial-gradient(ellipse closest-side, #030b08ed 48%, #030b08b3 76%, transparent);
 }
 @keyframes doomsday-card-in { from { opacity: 0; } to { opacity: 1; } }
 [data-doomsday-stage] .end h2 {
@@ -121,7 +147,11 @@
 [data-doomsday-stage] .end .credit { max-width: 36ch; margin-top: 8px; color: #a9c0b3; font-size: 12px; letter-spacing: .03em; text-transform: none; }
 
 @media (max-width: 760px), (max-height: 500px) {
-  [data-doomsday-stage] { --char-width: clamp(42px, 14vw, 85px); }
+  [data-doomsday-stage] {
+    --char-width: clamp(42px, 14vw, 85px);
+    --roster-top: calc(var(--film-bar) + 18px);
+    --roster-bottom: calc(var(--film-foot, var(--film-bar)) + 16px);
+  }
   [data-doomsday-stage] .raf-set-lockup { left: 50%; top: calc(var(--film-bar) + 20px); bottom: auto; transform: translateX(-50%); width: min(62vw, 260px); }
   [data-doomsday-stage] [data-doom-role="trip"] {
     --panel-cut: clamp(14px, 5.4vw, 28px);
@@ -164,7 +194,7 @@
   [data-doomsday-stage] .panel .speed { opacity: .38; }
   [data-doomsday-stage]:has([data-doom-role="trip"]:not(:empty)) .film-roster { visibility: hidden; }
   [data-doomsday-stage] .film-roster {
-    inset: calc(var(--film-bar) + 18px) 10px calc(var(--film-foot, var(--film-bar)) + 16px);
+    inset: var(--roster-top) 10px var(--roster-bottom);
     display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
     place-items: center;
   }
@@ -172,16 +202,34 @@
     position: relative; left: auto; bottom: auto; margin: 0; transform: none; width: min(88%, 9dvh);
   }
   [data-doomsday-stage] .doom-figure { width: min(27vw, 12dvh); }
+  [data-doomsday-stage] .end { backdrop-filter: blur(1.25px); }
+  [data-doomsday-stage] .end h2 { max-width: none; }
+}
+@media (max-width: 760px) and (min-height: 501px) {
+  /* Set copy in the gaps between the four rows rather than over their faces. */
+  [data-doomsday-stage] .end {
+    --end-gap: 5px;
+    padding: var(--roster-top) 12px var(--roster-bottom);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+  [data-doomsday-stage] .end-copy { display: contents; }
+  [data-doomsday-stage] .end-copy::before { content: none; }
+  [data-doomsday-stage] .end-title { grid-row: 1; }
+  [data-doomsday-stage] .end-footer { grid-row: 3; }
+  [data-doomsday-stage] :is(.end-title, .end-footer) { align-self: end; translate: 0 50%; }
+  [data-doomsday-stage] .end p { line-height: 1.25; }
+  [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
 }
 @media (max-height: 500px) {
   [data-doomsday-stage] { --film-foot: clamp(8px, 3dvh, 18px); }
   [data-doomsday-stage] .film-roster { grid-template: repeat(3, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
   [data-doomsday-stage] .film-roster > .char { width: min(88%, 14dvh); }
   [data-doomsday-stage] .doom-figure { width: min(20vw, 28dvh); }
-  [data-doomsday-stage] .end { gap: 4px; }
+  [data-doomsday-stage] .end { --end-top: calc(var(--film-bar) + 8px); --end-gap: 4px; }
   [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
   [data-doomsday-stage] .end .credit { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-doomsday-stage] :is(.bar, .speed, .end, [data-doom-figure]) { animation: none; transition: none; }
+  [data-doomsday-stage] :is(.bar, .speed) { animation: none; transition: none; }
+  [data-doomsday-stage].doom-standoff .film-landscape { animation: none; }
 }

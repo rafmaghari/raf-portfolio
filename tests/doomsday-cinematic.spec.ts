@@ -56,26 +56,31 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
     '/doomsday/battlefield-ground.svg', '/doomsday/battlefield-ridges.svg', '/doomsday/battlefield-sky.svg',
   ]);
   const frames = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {
-    const result = { raf: 0, revealFrames: 0, movedCast: 0 };
+    const result = { raf: 0, darkest: 0, greenAfterDark: 0, trembled: false, revealFrames: 0, movedCast: 0 };
     const cast = stage.querySelector('[data-doom-role="cast"]')!;
+    const landscape = stage.querySelector('[data-doom-role="landscape"]')!;
+    const dim = stage.querySelector('.film-dim');
     const bounds = (hero: Element) => {
       const { x, y, width, height } = hero.getBoundingClientRect();
       return [x, y, width, height];
     };
     const formation = new Map<Element, number[]>();
     const sample = () => {
-      if (!stage.isConnected || stage.querySelector('.end')) return;
+      if (!stage.isConnected) return;
       requestAnimationFrame(sample);
       if (!stage.classList.contains('doom-finale')) return;
       if (stage.querySelector('[data-doom-raf]')) result.raf++;
       const heroes = [...cast.querySelectorAll('.char')];
       if (!stage.querySelector('img[data-doom-figure]')) {
+        if (dim) result.darkest = Math.max(result.darkest, Number(getComputedStyle(dim).opacity));
+        if (result.darkest >= .75) result.greenAfterDark = Math.max(result.greenAfterDark, Number(getComputedStyle(landscape, '::after').opacity));
         if (heroes.length === 24 && !cast.getAnimations({ subtree: true }).some(a => a.playState === 'running')) {
           heroes.forEach(hero => formation.set(hero, bounds(hero)));
         }
         return;
       }
       result.revealFrames++;
+      if (getComputedStyle(landscape).transform !== 'none') result.trembled = true;
       if (formation.size !== 24 || heroes.length !== 24 || heroes.some(hero => {
         const original = formation.get(hero);
         return !original || bounds(hero).some((value, i) => Math.abs(value - original[i]) > .01);
@@ -123,9 +128,16 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(mask).toHaveCSS('opacity', '1');
   await screenshot(page, `cinematic-group-finale-${testInfo.project.name}`);
   await expect(dialog.getByRole('heading', { name: 'See you in cinemas', exact: true })).toBeVisible({ timeout: 8000 });
-  await expect(dialog.locator('.end')).toHaveCSS('opacity', '1');
-  await expect(mask).toHaveCount(0);
+  const endCard = dialog.locator('.end');
+  await expect(endCard).toHaveCSS('opacity', '1');
+  await expect.soft(endCard).toHaveCSS('backdrop-filter', /^blur\([1-3](?:\.\d+)?px\)$/);
+  await expect.soft(mask).toBeVisible();
+  await expect.soft(mask).toHaveCSS('opacity', '1', { timeout: 1000 });
+  await expect.soft(cast).toHaveCount(24, { timeout: 1000 });
   const observed = await frames.evaluate(result => result);
+  expect.soft(observed.darkest, 'the scene dims before the reveal').toBeGreaterThanOrEqual(.75);
+  expect.soft(observed.greenAfterDark, 'the green glow rises after the dark beat, before Doom enters').toBeGreaterThan(.15);
+  expect.soft(observed.trembled, 'the background trembles while the formation holds').toBe(true);
   expect(observed.revealFrames).toBeGreaterThan(0);
   expect.soft(observed.raf, 'Raf stays out of the finale').toBe(0);
   expect.soft(observed.movedCast, 'all 24 heroes keep the same nodes and bounds throughout Doom’s reveal').toBe(0);
@@ -150,6 +162,54 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   await expect(dialog).toHaveCount(0);
   await expect(doomButton(page)).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
+});
+
+test('reducing motion during the dark beat keeps the reveal fade and disables the tremble', async ({ page }) => {
+  await page.goto('/');
+  await emblem(page).click();
+  const dialog = cinematic(page);
+  await expect(dialog.locator('.doom-dim')).toBeAttached({ timeout: 40000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(dialog).toBeVisible();
+  const landscape = dialog.locator('[data-doom-role="landscape"]');
+  const mask = dialog.locator('img[data-doom-figure]');
+  await expect(mask).toBeAttached();
+  await expect(landscape).toHaveCSS('animation-name', 'none');
+  await expect(mask).toHaveCSS('animation-name', 'doomsday-mask-in');
+  await expect(mask).toHaveCSS('opacity', '1');
+  await expect(dialog.getByRole('heading', { name: 'See you in cinemas', exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Replay', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Showing the Doomsday still.' })).toBeVisible();
+  await expect(page.locator('[data-doom-audio]')).toHaveJSProperty('paused', true);
+});
+
+test('first manual play seeks to the film with an AAC response that has no byte-range support', async ({ page }) => {
+  await page.route('**/doomsday/score.m4a', async route => {
+    const response = await route.fetch({ headers: { range: '' } });
+    await route.fulfill({ response, headers: { 'content-type': 'audio/mp4' } });
+  });
+  await page.addInitScript(() => {
+    const canPlayType = HTMLMediaElement.prototype.canPlayType;
+    HTMLMediaElement.prototype.canPlayType = function (type) {
+      return type.includes('opus') ? '' : canPlayType.call(this, type);
+    };
+  });
+  await page.goto('/');
+  const score = page.waitForResponse('**/doomsday/score.m4a');
+  await emblem(page).click();
+  const dialog = cinematic(page);
+  await expect(dialog.getByRole('button', { name: 'Sound on' })).toBeVisible();
+  expect((await score).status()).toBe(200);
+  const audio = page.locator('[data-doom-audio]');
+  await expect(audio).toHaveJSProperty('muted', true);
+  await dialog.getByRole('button', { name: 'Sound on' }).click();
+  await expect(audio).toHaveJSProperty('muted', false);
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) =>
+    element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.seeking && !element.paused ? element.currentTime : 0,
+  ), { timeout: 2500 }).toBeGreaterThanOrEqual(3.6);
+  await page.keyboard.press('Escape');
+  await expect(audio).toHaveJSProperty('paused', true);
 });
 
 test('Esc and Exit return focus and keep Doom mode; the theme toggle does not replay while active', async ({ page }) => {

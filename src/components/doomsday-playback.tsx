@@ -23,7 +23,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
   const [taking, setTaking] = useState(false);
   const [still, setStill] = useState(false);
   const skipButton = useRef<HTMLButtonElement>(null);
-  const { media, on, start, cueFilm, toggle, stop } = useDoomsdaySound();
+  const { media, on, start, cueFilm, align, toggle, stop } = useDoomsdaySound();
   const settle = useCallback(() => {
     const root = document.documentElement;
     delete root.dataset.doomIntro;
@@ -94,12 +94,17 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     start(false);
     setSession({ trigger: button });
   }, [settle, start]);
-  const replay = useCallback(() => start(false), [start]);
+  const replay = useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      close();
+      setStill(true);
+    } else start(false);
+  }, [close, start]);
 
   return (
     <PlaybackContext.Provider value={play}>
       <div className="doom-page" inert={taking}>{children}</div>
-      <audio ref={media} preload="none" data-doom-audio hidden />
+      <audio ref={media} preload="none" onLoadedMetadata={align} data-doom-audio hidden />
       {taking && <div className="doom-takeover" aria-hidden="true" onAnimationEnd={event => {
         if (event.target === event.currentTarget) finish();
       }}>
@@ -152,7 +157,10 @@ function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFil
   useEffect(() => {
     let active = true;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const checkMotion = () => { if (motion.matches) onClose(); };
+    const checkMotion = () => {
+      // The held finale can finish with fades alone; stop earlier shots with character motion.
+      if (motion.matches && !dialog.current?.querySelector(".doom-dim")) onClose();
+    };
     motion.addEventListener("change", checkMotion);
     if (motion.matches) onClose();
     else import("./doomsday/Cinematic")

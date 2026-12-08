@@ -128,6 +128,19 @@ test('idle first visit starts at 2 seconds, loads muted audio on demand, and ope
   expect(errors).toEqual([]);
 });
 
+test('a saved sound choice stays muted on an idle first visit until a gesture', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('doom-sound', 'on'));
+  await page.goto('/');
+  await expect(page.locator('.doom-takeover-mask')).toBeVisible();
+  const audio = page.locator('[data-doom-audio]');
+  await expect(audio).toHaveJSProperty('muted', true);
+  await page.getByRole('button', { name: 'Sound on' }).click();
+  await expect(audio).toHaveJSProperty('paused', false);
+  await expect(audio).toHaveJSProperty('muted', false);
+  await page.keyboard.press('Escape');
+  await expect(audio).toHaveJSProperty('paused', true);
+});
+
 test('Escape during the takeover skips the film and stops the audio', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.doom-takeover-mask')).toBeVisible();

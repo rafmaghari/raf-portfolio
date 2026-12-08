@@ -54,6 +54,7 @@ export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automa
           <div className="film-landscape" data-doom-role="landscape" />
           <div data-doom-role="cast" />
         </div>
+        <div className="film-dim" />
         <svg className="raf-set-lockup" viewBox="72 498 676 85"><image href={rafLockup} width="820" height="760" /></svg>
         <div data-doom-role="chapter" />
         <div data-doom-role="trip" />
@@ -62,19 +63,25 @@ export default function Cinematic({ onExit, focusExit, cueFilm, onReplay, automa
       </div>
       {finished && (
         <section className="end" aria-labelledby="doomsday-end-title">
-          <h2 id="doomsday-end-title">See you in cinemas</h2>
-          <p>Avengers: Doomsday · in cinemas <time dateTime="2026-12-18">December 18, 2026</time></p>
-          <div className="end-actions">
-            <button ref={back} type="button" onClick={onExit}>Back to portfolio</button>
-            <button type="button" onClick={() => {
-              // Return to the persistent Exit control before unmounting the focused end card.
-              focusExit();
-              onReplay();
-              setFinished(false);
-              setTake(current => current + 1);
-            }}>Replay</button>
+          <div className="end-copy">
+            <div className="end-title">
+              <h2 id="doomsday-end-title">See you in cinemas</h2>
+              <p>Avengers: Doomsday · in cinemas <time dateTime="2026-12-18">December 18, 2026</time></p>
+            </div>
+            <div className="end-footer">
+              <div className="end-actions">
+                <button ref={back} type="button" onClick={onExit}>Back to portfolio</button>
+                <button type="button" onClick={() => {
+                  // Return to the persistent Exit control before unmounting the focused end card.
+                  focusExit();
+                  onReplay();
+                  setFinished(false);
+                  setTake(current => current + 1);
+                }}>Replay</button>
+              </div>
+              <p className="credit">Fan tribute by Raf Maghari. Not affiliated with Marvel Studios.</p>
+            </div>
           </div>
-          <p className="credit">Fan tribute by Raf Maghari. Not affiliated with Marvel Studios.</p>
         </section>
       )}
     </div>

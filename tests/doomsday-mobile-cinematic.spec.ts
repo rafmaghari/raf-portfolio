@@ -63,7 +63,15 @@ for (const [width, height] of phoneSizes) {
         }
       };
       requestAnimationFrame(sample);
-      return () => ({ rounds: [...rounds], formation, standoffCast, problems: [...problems] });
+      return () => {
+        if (stage.clientWidth < stage.clientHeight) {
+          const copy = [...stage.querySelectorAll('.end :is(.end-title, .end-footer)')].map(part => part.getBoundingClientRect());
+          for (const hero of stage.querySelectorAll<SVGGraphicsElement>('.film-roster .toon')) {
+            if (copy.some(part => overlaps(ink(hero), part))) problems.add('Portrait end card overlaps a hero');
+          }
+        }
+        return { rounds: [...rounds], formation, standoffCast, problems: [...problems] };
+      };
     });
     const headline = dialog.getByRole('heading', { name: 'See you in cinemas', exact: true });
     await expect(headline).toBeVisible({ timeout: 45000 });
