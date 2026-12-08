@@ -7,7 +7,7 @@ import { useDoomsdaySound } from "./doomsday/useDoomsdaySound";
 
 const PlaybackContext = createContext<(trigger: HTMLElement) => void>(() => {});
 type Session = { trigger: HTMLElement | null };
-type FilmProps = { onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; onReplay: () => void; automatic: boolean };
+type FilmProps = { onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void; automatic: boolean };
 
 export function useDoomsdayPlayback() {
   return useContext(PlaybackContext);
@@ -23,7 +23,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
   const [taking, setTaking] = useState(false);
   const [still, setStill] = useState(false);
   const skipButton = useRef<HTMLButtonElement>(null);
-  const { media, on, start, cueFilm, align, toggle, stop, readScoreTime } = useDoomsdaySound();
+  const { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut } = useDoomsdaySound();
   const settle = useCallback(() => {
     const root = document.documentElement;
     delete root.dataset.doomIntro;
@@ -117,7 +117,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       <button ref={skipButton} type="button" className="doom-intro-skip" data-doom-intro-control onClick={skip}>Skip Doomsday</button>
       {taking && <SoundToggle on={on} toggle={toggle} />}
       <div className="sr-only doom-still-status" role="status">{still ? "Reduced motion is on. Showing the Doomsday still." : ""}</div>
-      {session && <PlaybackDialog session={session} settle={settle} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} readScoreTime={readScoreTime} onReplay={replay} />}
+      {session && <PlaybackDialog session={session} settle={settle} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={replay} />}
     </PlaybackContext.Provider>
   );
 }
@@ -132,9 +132,9 @@ function SoundToggle({ on, toggle }: { on: boolean; toggle: () => void }) {
   </button>;
 }
 
-function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFilm, readScoreTime, onReplay }: {
+function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFilm, readScoreTime, fadeOut, onReplay }: {
   session: Session; settle: () => void; onClose: () => void; audioOn: boolean; toggleAudio: () => void;
-  cueFilm: () => void; readScoreTime: () => number | null; onReplay: () => void;
+  cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
@@ -176,7 +176,7 @@ function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFil
     <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" data-doom-automatic={!session.trigger ? "" : undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
       <SoundToggle on={audioOn} toggle={toggleAudio} />
       <button ref={exit} type="button" className="doomsday-exit" onClick={onClose}>Exit (Esc)</button>
-      {Film ? <Film onExit={onClose} focusExit={() => exit.current?.focus()} cueFilm={cueFilm} readScoreTime={readScoreTime} onReplay={onReplay} automatic={!session.trigger} /> : (
+      {Film ? <Film onExit={onClose} focusExit={() => exit.current?.focus()} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={onReplay} automatic={!session.trigger} /> : (
         <p role="status" className="doomsday-player-status">
           {failed ? "The cinematic couldn’t load. Doom mode is on; try Replay Doomsday when you return." : "Loading Doomsday…"}
         </p>

@@ -8,9 +8,11 @@ export function useDoomsdaySound() {
   const cue = useRef<{ offset: number; at: number } | null>(null);
   const pending = useRef<AbortController | null>(null);
   const source = useRef<string | null>(null);
+  const fadeFrame = useRef(0);
   const [on, setOn] = useState(false);
   useEffect(() => () => {
     pending.current?.abort();
+    cancelAnimationFrame(fadeFrame.current);
     if (source.current) URL.revokeObjectURL(source.current);
   }, []);
   const align = useCallback(() => {
@@ -33,6 +35,8 @@ export function useDoomsdaySound() {
     const audio = media.current!;
     let choice: string | null = null;
     try { choice = localStorage.getItem(SOUND_KEY); } catch { /* unavailable storage */ }
+    cancelAnimationFrame(fadeFrame.current);
+    audio.volume = 1;
     // An idle takeover always starts silent, even on a page with prior activation.
     audio.muted = fromIntro || choice !== "on";
     setOn(!audio.muted);
@@ -70,10 +74,24 @@ export function useDoomsdaySound() {
     audio.muted = !audio.muted;
     setOn(!audio.muted);
     try { localStorage.setItem(SOUND_KEY, audio.muted ? "off" : "on"); } catch { /* unavailable storage */ }
-    if (!audio.muted && source.current) play(audio);
+    if (!audio.muted && source.current && !audio.ended) play(audio);
   }, [play]);
+  const fadeOut = useCallback((duration: number) => {
+    const audio = media.current;
+    if (!audio || audio.paused || audio.ended) return;
+    const from = audio.volume;
+    const began = performance.now();
+    cancelAnimationFrame(fadeFrame.current);
+    const tick = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - began) / duration));
+      audio.volume = from * (1 - progress) ** 2;
+      if (progress < 1 && !audio.ended) fadeFrame.current = requestAnimationFrame(tick);
+    };
+    fadeFrame.current = requestAnimationFrame(tick);
+  }, []);
   const stop = useCallback(() => {
     cue.current = null;
+    cancelAnimationFrame(fadeFrame.current);
     media.current?.pause();
   }, []);
   const readScoreTime = useCallback(() => {
@@ -81,5 +99,5 @@ export function useDoomsdaySound() {
     return audio && !audio.seeking && !audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
       ? audio.currentTime - TAKEOVER_SECONDS : null;
   }, []);
-  return { media, on, start, cueFilm, align, toggle, stop, readScoreTime };
+  return { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut };
 }

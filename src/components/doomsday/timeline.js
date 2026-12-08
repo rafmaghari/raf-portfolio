@@ -234,7 +234,8 @@ export function playCinematic(stage, onComplete, readScoreTime) {
 
   /* ---------- a beat: three close-up panels, then each hero takes their spot ---------- */
   function beat(b,t0){
-    onBeat(()=>{
+    // The new music plays straight through; showcase timing follows the film.
+    T(()=>{
       const ch=$('chapter');ch.textContent=b.chapter;ch.animate([{opacity:0},{opacity:1}],{duration:500,fill:'forwards'});
       clearTrip();
       b.heroes.forEach((p,i)=>{
@@ -323,8 +324,8 @@ export function playCinematic(stage, onComplete, readScoreTime) {
       cam.insertBefore(mask, cast);
       stage.classList.add('doom-standoff');
     }, t + 2400);
-    // The title lands on the 35.3 s hit, over the live, stationary tableau.
-    onBeat(onComplete, endCardMs);
+    // Keep the title timing independent of the licensed track's beat.
+    T(onComplete, endCardMs);
   }
 
   run();

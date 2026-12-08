@@ -5,8 +5,12 @@ import { playCinematic } from "./timeline";
 import { rafLockup } from "./raf-chibi";
 import "./cinematic.css";
 
-export default function Cinematic({ onExit, focusExit, cueFilm, readScoreTime, onReplay, automatic }: {
-  onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; onReplay: () => void; automatic: boolean;
+const AUTO_CARD_MS = 6000;
+const OUTRO_FADE_MS = 2000;
+
+export default function Cinematic({ onExit, focusExit, cueFilm, readScoreTime, fadeOut, onReplay, automatic }: {
+  onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null;
+  fadeOut: (duration: number) => void; onReplay: () => void; automatic: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -22,9 +26,13 @@ export default function Cinematic({ onExit, focusExit, cueFilm, readScoreTime, o
   }, [finished]);
   useEffect(() => {
     if (!finished || !automatic || take !== 0) return;
-    const timer = window.setTimeout(onExit, 6000);
-    return () => window.clearTimeout(timer);
-  }, [automatic, finished, onExit, take]);
+    const fade = window.setTimeout(() => fadeOut(OUTRO_FADE_MS), AUTO_CARD_MS - OUTRO_FADE_MS);
+    const exit = window.setTimeout(onExit, AUTO_CARD_MS);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(exit);
+    };
+  }, [automatic, fadeOut, finished, onExit, take]);
 
   return (
     <div data-doomsday-stage ref={stage}>
