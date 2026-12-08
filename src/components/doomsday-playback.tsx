@@ -106,7 +106,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       <div className="doom-page" inert={taking}>{children}</div>
       <audio ref={media} preload="none" onLoadedMetadata={align} data-doom-audio hidden />
       {taking && <div className="doom-takeover" aria-hidden="true" onAnimationEnd={event => {
-        if (event.target === event.currentTarget) finish();
+        if (event.target === event.currentTarget && event.animationName === "doom-takeover-presence") finish();
       }}>
         <div className="doom-takeover-landscape" />
         <svg className="doom-takeover-fissures" viewBox="0 0 1000 690" preserveAspectRatio="none" fill="none">

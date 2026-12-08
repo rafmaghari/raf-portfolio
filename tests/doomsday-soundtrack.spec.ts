@@ -16,14 +16,25 @@ test('the full score keeps playing under the auto end card before a two-second f
   await expect(audio).toHaveJSProperty('muted', false);
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration)).toBeGreaterThan(67);
   await expect(audio).toHaveJSProperty('loop', false);
+  const fade = await audio.evaluateHandle((el: HTMLAudioElement) => {
+    const samples = { nearStart: 0, middle: false, stoppedAt: 0 };
+    el.addEventListener('volumechange', () => {
+      if (el.paused) return;
+      if (el.volume < .97) samples.nearStart ||= performance.now();
+      if (el.volume > .2 && el.volume < .8) samples.middle = true;
+    });
+    el.addEventListener('pause', () => { samples.stoppedAt = performance.now(); }, { once: true });
+    return samples;
+  });
   await expect(dialog.getByRole('heading', { name: title })).toBeVisible({ timeout: 40_000 });
   await expect(audio).toHaveJSProperty('volume', 1);
   await expect(audio).toHaveJSProperty('paused', false);
-  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => !el.paused && el.volume > .2 && el.volume < .8), {
-    timeout: 5600,
-  }).toBe(true);
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog).toHaveCount(0, { timeout: 8000 });
   await expect(audio).toHaveJSProperty('paused', true);
+  const { nearStart, middle, stoppedAt } = await fade.evaluate(samples => samples);
+  expect(middle).toBe(true);
+  expect(stoppedAt - nearStart).toBeGreaterThan(1550);
+  expect(stoppedAt - nearStart).toBeLessThan(2300);
   await expect(page.getByRole('button', { name: 'Replay Doomsday' })).toBeVisible();
 });
 
