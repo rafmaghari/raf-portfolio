@@ -41,7 +41,7 @@ test('the full score keeps playing under the auto end card before a two-second f
 test('a held manual end card does not truncate or restart the score', async ({ page }) => {
   test.setTimeout(55_000);
   await page.addInitScript(() => {
-    localStorage.setItem('doom-intro-seen', '1');
+    localStorage.setItem('doom-takeover-optout', '1');
     localStorage.setItem('theme', 'doom');
   });
   await page.goto('/');

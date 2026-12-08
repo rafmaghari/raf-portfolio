@@ -7,7 +7,7 @@ const cinematic = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cin
 
 test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'light', reducedMotion: 'no-preference' });
 
-test('the original portrait is visible before 2 seconds, and Skip goes directly to Doom once', async ({ page }) => {
+test('the original portrait is visible before 2 seconds, and Skip applies only to this visit', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(portrait(page)).toBeVisible();
   await expect(page.locator('.profile-hero')).toHaveCSS('background-color', 'rgb(238, 233, 223)');
@@ -18,8 +18,9 @@ test('the original portrait is visible before 2 seconds, and Skip goes directly 
   await expect(cinematic(page)).toHaveCount(0);
   await page.reload();
   await expect(replay(page)).toBeVisible();
-  await expect(skip(page)).toBeHidden();
+  await expect(skip(page)).toBeVisible();
   await expect(portrait(page)).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('doom-takeover-optout'))).toBeNull();
 });
 
 test('Skip works before the client bundle hydrates', async ({ page }) => {
@@ -83,7 +84,7 @@ test('reduced motion uses a short crossfade to the still, without cracks, film o
   await expect(replay(page)).toBeFocused();
 });
 
-test('idle first visit starts at 2 seconds, loads muted audio on demand, and opens the film once', async ({ page }) => {
+test('idle visits load muted audio on demand and manual Replay honors saved sound', async ({ page }) => {
   const assets = new Set<string>();
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
@@ -129,8 +130,11 @@ test('idle first visit starts at 2 seconds, loads muted audio on demand, and ope
   await expect(replay(page)).toBeVisible();
   await expect(portrait(page)).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('doom-sound'))).toBe('on');
-  await expect(page.locator('html')).not.toHaveAttribute('data-doom-intro');
+  await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'pending');
   expect(assets.size).toBe(0);
+  await expect(page.locator('.doom-takeover-mask')).toBeVisible();
+  await expect(audio).toHaveJSProperty('muted', true);
+  await page.keyboard.press('Escape');
   await replay(page).click();
   await expect(audio).toHaveJSProperty('muted', false);
   await expect(cinematic(page)).toBeVisible();

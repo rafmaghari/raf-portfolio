@@ -7,9 +7,9 @@ export default defineConfig({
   timeout: 180_000,
   use: {
     baseURL, video: 'off', trace: 'off',
-    // Most tests exercise normal portfolio use after the one-time intro.
+    // Most tests exercise normal portfolio use with the automatic takeover disabled.
     storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [
-      { name: 'doom-intro-seen', value: '1' }, { name: 'theme', value: 'system' },
+      { name: 'doom-takeover-optout', value: '1' }, { name: 'theme', value: 'system' },
     ] }] },
   },
   projects: [

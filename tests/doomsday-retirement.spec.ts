@@ -11,7 +11,7 @@ const takeover = (page: Page) => page.locator('.doom-takeover');
 
 async function savedDoom(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('doom-intro-seen', '1');
+    localStorage.setItem('doom-takeover-optout', '1');
     localStorage.setItem('theme', 'doom');
   });
 }
@@ -42,7 +42,7 @@ test('at the exact cutoff a fresh tab stays on the normal portfolio without requ
   await expect(dialog(page)).toHaveCount(0);
   await expect(replay(page)).toBeHidden();
   expect(lazyRequests).toEqual([]);
-  expect(await page.evaluate(() => localStorage.getItem('doom-intro-seen'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('doom-takeover-optout'))).toBeNull();
 });
 
 test('Doomsday mode still opts into the film directly after the cutoff', async ({ page }) => {
@@ -51,6 +51,7 @@ test('Doomsday mode still opts into the film directly after the cutoff', async (
   await expect(page.getByRole('button', { name: 'Light theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await choice(page).click();
   await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: "Don't show me again" })).toBeHidden();
   await expect(takeover(page)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(replay(page)).toBeHidden();

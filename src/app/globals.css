@@ -301,11 +301,13 @@ html:not(.doom) .doom-still-status { display: none; }
 }
 .doomsday-player::backdrop { background: #060b0a; }
 body:has(.doomsday-player[open]) { overflow: hidden; }
-.doomsday-exit {
-  position: absolute; z-index: 2;
+.doomsday-exit-actions {
+  position: absolute; z-index: 2; display: flex; flex-direction: row-reverse; gap: 6px;
   inset: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
+}
+.doomsday-exit {
   min-height: 44px; padding: 0 14px; border: 1px solid #718579; border-radius: 10px;
-  background: #080f0c; color: #f0fff5; font-size: 13px; font-weight: 600;
+  background: #080f0c; color: #f0fff5; font-size: 13px; font-weight: 600; white-space: nowrap;
 }
 .doomsday-exit:focus-visible { outline: 2px solid var(--doom-accent, #2bd47a); outline-offset: 3px; }
 .doomsday-player-status { display: grid; place-content: center; height: 100%; text-align: center; padding: 24px; }

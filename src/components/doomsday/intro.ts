@@ -1,4 +1,4 @@
-export const INTRO_SEEN = "doom-intro-seen";
+export const TAKEOVER_OPT_OUT = "doom-takeover-optout";
 export const INTRO_ORIGIN = "doom-intro-origin";
 export const INTRO_READY = "doom-intro-ready";
 export const INTRO_DELAY_MS = 2000;
@@ -11,8 +11,8 @@ export const DOOM_RETIRE_THEME = false;
 // Runs before paint. Guard input even if the visitor beats hydration.
 export const introBootstrap = `
   const root = document.documentElement;
-  const seenKey = ${JSON.stringify(INTRO_SEEN)};
-  const seen = localStorage.getItem(seenKey) === '1';
+  const optedOut = localStorage.getItem(${JSON.stringify(TAKEOVER_OPT_OUT)}) === '1';
+  if (optedOut) root.dataset.doomOptedOut = '';
   let stored = localStorage.getItem('theme');
   const retired = Date.now() >= ${DOOM_TAKEOVER_CUTOFF};
   if (retired) {
@@ -24,16 +24,11 @@ export const introBootstrap = `
         localStorage.setItem('theme', stored);
       }
     }
-  } else if (seen && !stored) {
-    stored = 'doom';
-    localStorage.setItem('theme', stored);
   }
-  if (!retired && !seen && stored === 'doom') localStorage.setItem(seenKey, '1');
-  if (!retired && !seen && stored !== 'doom') {
-    root.dataset.doomOpening = '';
+  if (!retired && !optedOut) {
+    if (stored !== 'doom') root.dataset.doomOpening = '';
     root.dataset.doomIntro = location.hash ? 'cancelled' : 'pending';
-    if (location.hash) localStorage.setItem(seenKey, '1');
-    else {
+    if (!location.hash) {
       performance.mark(${JSON.stringify(INTRO_ORIGIN)});
       const early = new AbortController();
       const cancel = event => {
@@ -41,7 +36,6 @@ export const introBootstrap = `
         const clickedSkip = event.type === 'click' && control?.classList.contains('doom-intro-skip');
         if (!clickedSkip && (event.type === 'click' || (event.type !== 'keydown' && control))) return;
         root.dataset.doomIntro = clickedSkip || event.key === 'Escape' ? 'skip' : 'cancelled';
-        localStorage.setItem(seenKey, '1');
         early.abort();
       };
       for (const type of ['pointerdown', 'keydown', 'wheel', 'scroll', 'click']) {
