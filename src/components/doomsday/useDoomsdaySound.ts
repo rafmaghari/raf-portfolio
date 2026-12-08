@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TAKEOVER_SECONDS } from "./intro";
+import { SCORE_FILM_OFFSET_SECONDS } from "./intro";
 
 const SOUND_KEY = "doom-sound";
 
@@ -40,7 +40,7 @@ export function useDoomsdaySound() {
     // An idle takeover always starts silent, even on a page with prior activation.
     audio.muted = entry === "idle" || choice !== "on";
     setOn(!audio.muted);
-    cue.current = { offset: entry === "film" ? TAKEOVER_SECONDS : 0, at: performance.now() };
+    cue.current = { offset: entry === "film" ? SCORE_FILM_OFFSET_SECONDS : 0, at: performance.now() };
     if (source.current) {
       align();
       play(audio);
@@ -66,7 +66,7 @@ export function useDoomsdaySound() {
       .finally(() => { pending.current = null; });
   }, [align, play]);
   const cueFilm = useCallback(() => {
-    cue.current = { offset: TAKEOVER_SECONDS, at: performance.now() };
+    cue.current = { offset: SCORE_FILM_OFFSET_SECONDS, at: performance.now() };
     align();
   }, [align]);
   const toggle = useCallback(() => {
@@ -97,7 +97,7 @@ export function useDoomsdaySound() {
   const readScoreTime = useCallback(() => {
     const audio = media.current;
     return audio && !audio.seeking && !audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
-      ? audio.currentTime - TAKEOVER_SECONDS : null;
+      ? audio.currentTime - SCORE_FILM_OFFSET_SECONDS : null;
   }, []);
   return { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut };
 }

@@ -50,59 +50,75 @@ body:has(.doomsday-player[data-doom-automatic][open]) .doom-page { display: none
 .doom-sound svg { width: 17px; height: 17px; }
 .doomsday-player .doom-sound { position: absolute; top: 10px; left: 12px; }
 [data-doom-intro="taking"] { overflow: clip; }
+:is(.doom-takeover, .doom-page) { --crack-time: 600ms; }
 .doom-takeover {
-  --takeover-span: 3.6s;
+  --shard-time: 800ms;
+  --takeover-span: calc(var(--crack-time) + var(--shard-time));
   position: fixed; inset: 0; z-index: 69; overflow: hidden; isolation: isolate; pointer-events: none;
   animation: doom-takeover-presence var(--takeover-span) linear both;
 }
-.doom-takeover::before {
-  content: ""; position: absolute; inset: 0 -24% -90%;
-  /* Move a feathered edge over the original page. Its layout and theme stay
-     in place until the film covers it, rather than cutting to a new page. */
-  background: linear-gradient(167deg, transparent 15%, #4086680d 30%, #419e686c 42%,
-    #174832e8 49%, #0a2117 61%, #060d0a 82%);
-  animation: doom-takeover-bleed var(--takeover-span) both;
-}
 .doom-takeover-landscape {
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse, transparent 39%, #040c0ac9 100%),
+  background:
+    radial-gradient(ellipse at 52% 46%, #91ffb651, #0a2a1cd9 58%, #040d09 100%),
     url('/doomsday/battlefield-ground.svg') center bottom / max(100%, 720px) 48% no-repeat,
-    url('/doomsday/battlefield-ridges.svg') center / max(100%, 700px) 100% no-repeat,
-    url('/doomsday/battlefield-sky.svg') center / max(100%, 700px) 100% no-repeat;
-  animation: doom-takeover-depth var(--takeover-span) both;
+    url('/doomsday/battlefield-ridges.svg') center bottom / max(100%, 720px) 100% no-repeat,
+    #081811;
+  animation: doom-shard-show var(--crack-time) step-end both;
 }
-.doom-takeover-fissures {
-  position: absolute; inset: 15% 0 auto; width: 100%; height: 72%; opacity: 0;
-  stroke: #aafacd; stroke-width: 1.5; filter: drop-shadow(0 0 9px #70edab); transform-origin: 50% 62%;
-  animation: doom-takeover-fissures var(--takeover-span) both;
-}
-.doom-takeover-fissures path { vector-effect: non-scaling-stroke; }
 .doom-takeover-mask {
-  position: absolute; inset: 12% 0 16%; width: min(80vw, 590px); margin-inline: auto;
+  position: absolute; inset: 13% 0 16%; width: min(80vw, 580px); margin-inline: auto;
   background: url('/doomsday/mask.svg') center / contain no-repeat;
-  animation: doom-takeover-mask var(--takeover-span) both;
+  filter: drop-shadow(0 4px 22px #77ffab61);
+  animation: doom-takeover-mask var(--takeover-span) ease-out both;
 }
-@keyframes doom-takeover-presence { 0% { opacity: 0; } 12%, 100% { opacity: 1; } }
-@keyframes doom-takeover-bleed {
-  0%, 7% { transform: translateY(68%); }
-  17% { transform: translateY(37%); }
-  47% { transform: translateY(-9%); }
-  100% { transform: translateY(-50%); }
+.doom-takeover-cracks {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+  stroke: #b6ffcd; stroke-width: .22; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px #05250c) drop-shadow(0 0 4px #1cff6e) drop-shadow(0 0 12px #6aff99);
+  animation: doom-cracks-hold var(--crack-time) step-end both;
 }
-@keyframes doom-takeover-depth {
-  0%, 20% { opacity: 0; transform: scale(1.04); }
-  54% { opacity: .46; }
-  86%, 100% { opacity: 1; transform: scale(1); }
+.doom-takeover-cracks path {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: doom-crack-draw 170ms steps(3, end) var(--crack-delay) forwards;
 }
-@keyframes doom-takeover-fissures {
-  0%, 36% { opacity: 0; transform: scale(.96); }
-  69% { opacity: .58; } 100% { opacity: .12; transform: scale(1.04); }
+.doom-takeover-fork { stroke-width: .13; opacity: .76; }
+.doom-shards { position: absolute; inset: 0; visibility: hidden; }
+.doom-takeover[data-shards-ready] .doom-shards { animation: doom-shard-show var(--crack-time) step-end both; }
+.doom-shard {
+  position: absolute; inset: 0; overflow: hidden; transform-origin: 52% 46%; contain: layout paint;
+  animation: doom-shard-fall var(--shard-time) cubic-bezier(.43, .03, .33, 1) var(--crack-time) both;
+}
+.doom-shard * { animation-play-state: paused !important; }
+.doom-page[data-shards-ready] > :first-child {
+  animation: doom-page-impact 380ms ease-out both, doom-live-split var(--crack-time) step-end both;
+}
+@keyframes doom-takeover-presence { from, to { opacity: 1; } }
+@keyframes doom-page-impact {
+  0%, 100% { transform: none; }
+  16% { transform: translate(-4px, 3px) rotate(-.25deg); }
+  32% { transform: translate(4px, -2px) rotate(.19deg); }
+  53% { transform: translate(-2px, 1px); }
+  69% { transform: translate(1px, -1px); }
+}
+@keyframes doom-crack-draw { to { stroke-dashoffset: 0; } }
+@keyframes doom-cracks-hold { from { visibility: visible; } to { visibility: hidden; } }
+@keyframes doom-live-split { from { opacity: 1; } to { opacity: 0; } }
+@keyframes doom-shard-show { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes doom-shard-fall {
+  0% { transform: none; opacity: 1; }
+  55% { opacity: .94; }
+  100% { transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-turn)) scale(.88); opacity: 0; }
 }
 @keyframes doom-takeover-mask {
-  0%, 42% { opacity: 0; transform: translateY(9%) scale(.96); }
-  70% { opacity: .77; }
-  91%, 100% { opacity: .95; transform: translateY(0) scale(1); }
+  0%, 42.85% { opacity: 0; transform: scale(.97); }
+  73%, 100% { opacity: 1; transform: scale(1); }
 }
+.doom-takeover[data-doom-still] { --takeover-span: 260ms; }
+.doom-takeover[data-doom-still] :is(.doom-takeover-landscape, .doom-takeover-mask) {
+  animation: doom-takeover-crossfade var(--takeover-span) ease-out both;
+}
+@keyframes doom-takeover-crossfade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 900px) {
   :is([data-doom-opening], [data-doom-retired]):not(.doom) .profile-hero-inner { grid-template-columns: 1fr 1.4fr; min-height: 610px; }
@@ -125,5 +141,5 @@ body:has(.doomsday-player[data-doom-automatic][open]) .doom-page { display: none
   :is([data-doom-opening], [data-doom-retired]):not(.doom) .doom-legacy-portrait { width: 62%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-doom-intro] .doom-intro-skip { display: none; }
+  [data-doom-intro="pending"] .doom-intro-skip { display: none; }
 }

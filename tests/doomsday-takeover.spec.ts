@@ -2,8 +2,7 @@ import { expect, test } from './doomsday-season';
 
 test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'light', reducedMotion: 'no-preference' });
 
-test('the green wash moves across the original portfolio before the muted film plays itself', async ({ page }) => {
-  test.setTimeout(55_000);
+test('the live portfolio cracks, shatters, and hands off to the muted film', async ({ page }) => {
   const scores = new Set<string>();
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
@@ -11,46 +10,36 @@ test('the green wash moves across the original portfolio before the muted film p
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('img', { name: 'Raf Maghari smiling' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'pending');
   expect(scores.size).toBe(0);
-  const takeover = page.locator('.doom-takeover');
-  await takeover.waitFor();
-  const frames = await takeover.evaluateHandle(layer => {
-    const snapshots = new Map<string, { y: number; land: number; mask: number; opening: boolean }>();
-    let presence: Animation | undefined;
+  const frames = await page.evaluateHandle(() => {
+    const observations = { liveCrack: false, impact: false, shatter: false, inert: false, ids: 0 };
     const sample = () => {
-      if (!layer.isConnected) return;
+      if (document.querySelector('[data-doomsday-stage]')) return;
       requestAnimationFrame(sample);
-      presence ??= layer.getAnimations().find(animation => animation instanceof CSSAnimation && animation.animationName === 'doom-takeover-presence');
-      const elapsed = presence?.currentTime;
-      if (typeof elapsed !== 'number') return;
-      const name = elapsed < 700 ? 'early' : elapsed >= 1650 && elapsed < 1950 ? 'middle' : elapsed >= 3050 ? 'late' : null;
-      if (name && !snapshots.has(name)) {
-        const wash = getComputedStyle(layer, '::before');
-        snapshots.set(name, {
-          y: new DOMMatrixReadOnly(wash.transform === 'none' ? undefined : wash.transform).m42 / layer.clientHeight,
-          land: Number(getComputedStyle(layer.querySelector('.doom-takeover-landscape')!).opacity),
-          mask: Number(getComputedStyle(layer.querySelector('.doom-takeover-mask')!).opacity),
-          opening: document.documentElement.hasAttribute('data-doom-opening'),
-        });
-      }
+      const layer = document.querySelector('.doom-takeover[data-shards-ready]');
+      const live = document.querySelector('.doom-page > :first-child');
+      if (!layer || !live) return;
+      const active = [...layer.querySelectorAll('.doom-takeover-cracks path')].some(path => {
+        return Number.parseFloat(getComputedStyle(path).strokeDashoffset) < .9;
+      });
+      const liveStyle = getComputedStyle(live);
+      const lines = layer.querySelector('.doom-takeover-cracks')!;
+      const pieces = layer.querySelector('.doom-shards')!;
+      const shards = [...pieces.querySelectorAll('.doom-shard')];
+      observations.impact ||= liveStyle.transform !== 'none';
+      observations.liveCrack ||= active && liveStyle.opacity === '1' && getComputedStyle(lines).visibility === 'visible';
+      observations.shatter ||= liveStyle.opacity === '0' && getComputedStyle(pieces).visibility === 'visible' &&
+        shards.length === 5 && shards.every(shard => getComputedStyle(shard).clipPath.startsWith('polygon') && !!shard.querySelector('.profile-hero') && getComputedStyle(shard).transform !== 'none');
+      observations.inert ||= layer.hasAttribute('inert') && layer.getAttribute('aria-hidden') === 'true';
+      observations.ids = Math.max(observations.ids, pieces.querySelectorAll('[id]').length);
     };
     requestAnimationFrame(sample);
-    return snapshots;
+    return observations;
   });
-  await expect(page.getByRole('button', { name: 'Sound on', exact: true })).toBeVisible();
   const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
-  await expect(dialog.getByText('To me, my X-Men!', { exact: true })).toBeVisible({ timeout: 10_000 });
-  const beats = await frames.evaluate(snapshots => Object.fromEntries(snapshots));
-  expect(beats.early.y).toBeGreaterThan(.6);
-  expect(beats.early.land).toBeLessThan(.1);
-  expect(beats.early.mask).toBeLessThan(.04);
-  expect(beats.middle.y).toBeLessThan(.2);
-  expect(beats.middle.y).toBeGreaterThan(beats.late.y + .18);
-  expect(beats.middle.land).toBeGreaterThan(beats.early.land);
-  expect(beats.late.land).toBeGreaterThan(.9);
-  expect(beats.late.mask).toBeGreaterThan(.8);
-  expect([beats.early, beats.middle, beats.late].every(frame => frame.opening)).toBe(true);
+  await expect(dialog.getByText('To me, my X-Men!', { exact: true })).toBeVisible({ timeout: 9000 });
+  expect(await frames.evaluate(result => result)).toEqual({ liveCrack: true, impact: true, shatter: true, inert: true, ids: 0 });
+  await expect(page.locator('.doom-shard')).toHaveCount(0);
   const media = page.locator('[data-doom-audio]');
   await expect(media).toHaveJSProperty('muted', true);
   await expect.poll(() => media.evaluate((el: HTMLAudioElement) => el.duration)).toBeGreaterThan(67);

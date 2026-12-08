@@ -7,7 +7,7 @@ const portrait = (page: Page) => page.getByRole('img', { name: 'Raf Maghari smil
 const replay = (page: Page) => page.getByRole('button', { name: 'Replay Doomsday', exact: true });
 const choice = (page: Page) => page.getByRole('button', { name: 'Doomsday mode', exact: true });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cinematic' });
-const wash = (page: Page) => page.locator('.doom-takeover');
+const takeover = (page: Page) => page.locator('.doom-takeover');
 
 async function savedDoom(page: Page) {
   await page.addInitScript(() => {
@@ -22,7 +22,7 @@ test('an idle fresh visit still takes over before the Manila cutoff', async ({ p
   await setBrowserDate(page, before);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(portrait(page)).toBeVisible();
-  await expect(wash(page)).toBeVisible();
+  await expect(takeover(page)).toBeVisible();
   await expect(dialog(page)).toHaveAttribute('data-doom-automatic', '', { timeout: 6500 });
 });
 
@@ -38,7 +38,7 @@ test('at the exact cutoff a fresh tab stays on the normal portfolio without requ
   await expect(choice(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Skip Doomsday' })).toBeHidden();
   await page.clock.fastForward(8000);
-  await expect(wash(page)).toHaveCount(0);
+  await expect(takeover(page)).toHaveCount(0);
   await expect(dialog(page)).toHaveCount(0);
   await expect(replay(page)).toBeHidden();
   expect(lazyRequests).toEqual([]);
@@ -51,7 +51,7 @@ test('Doomsday mode still opts into the film directly after the cutoff', async (
   await expect(page.getByRole('button', { name: 'Light theme', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await choice(page).click();
   await expect(dialog(page)).toBeVisible();
-  await expect(wash(page)).toHaveCount(0);
+  await expect(takeover(page)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(replay(page)).toBeHidden();
 });
@@ -79,7 +79,7 @@ test('an open tab hides Replay as the cutoff passes without changing the saved D
   await expect(choice(page)).toBeVisible();
 });
 
-test('Replay starts the wash in the click task and opens a manual film after it', async ({ page }) => {
+test('Replay starts the takeover in the click task and opens a manual film after it', async ({ page }) => {
   await savedDoom(page);
   await setBrowserDate(page, before);
   await page.goto('/');
@@ -92,42 +92,45 @@ test('Replay starts the wash in the click task and opens a manual film after it'
     }, { capture: true });
   });
   await replay(page).click();
-  await expect(wash(page)).toBeVisible();
+  await expect(takeover(page)).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   const times = await page.evaluate(() => ({
     click: performance.getEntriesByName('doom-test-replay-click')[0]?.startTime,
-    wash: performance.getEntriesByName('doom-takeover-start')[0]?.startTime,
+    takeover: performance.getEntriesByName('doom-takeover-start')[0]?.startTime,
   }));
-  expect(times.wash - times.click).toBeGreaterThanOrEqual(0);
-  expect(times.wash - times.click).toBeLessThan(200);
+  expect(times.takeover - times.click).toBeGreaterThanOrEqual(0);
+  expect(times.takeover - times.click).toBeLessThan(200);
   await expect(dialog(page).locator('[data-doomsday-stage]')).toBeVisible({ timeout: 6500 });
   await expect(dialog(page)).not.toHaveAttribute('data-doom-automatic');
   await page.keyboard.press('Escape');
   await expect(replay(page)).toBeFocused();
 });
 
-test('crossing the cutoff during a replay wash prevents the film handoff', async ({ page }) => {
+test('crossing the cutoff during a replay takeover prevents the film handoff', async ({ page }) => {
   await savedDoom(page);
   await page.clock.install({ time: before });
   await page.clock.pauseAt(new Date(+cutoff - 1000));
   await page.goto('/');
   await replay(page).click();
-  await expect(wash(page)).toBeVisible();
+  await expect(takeover(page)).toBeVisible();
   await page.clock.fastForward(4500);
-  await expect(wash(page)).toHaveCount(0);
+  await expect(takeover(page)).toHaveCount(0);
+  await expect(page.locator('.doom-page')).not.toHaveAttribute('data-shards-ready');
+  await expect(page.locator('.doom-page')).not.toHaveAttribute('inert');
   await expect(dialog(page)).toHaveCount(0);
   await expect(replay(page)).toBeHidden();
   await expect(page.locator('[data-doom-audio]')).toHaveJSProperty('paused', true);
 });
 
-test('Escape skips a replay wash and leaves focus on its trigger', async ({ page }) => {
+test('Escape skips a replay takeover and leaves focus on its trigger', async ({ page }) => {
   await savedDoom(page);
   await setBrowserDate(page, before);
   await page.goto('/');
   await replay(page).click();
-  await expect(wash(page)).toBeVisible();
+  await expect(takeover(page)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(wash(page)).toHaveCount(0);
+  await expect(takeover(page)).toHaveCount(0);
+  await expect(page.locator('.doom-page')).not.toHaveAttribute('data-shards-ready');
   await expect(dialog(page)).toHaveCount(0);
   await expect(replay(page)).toBeFocused();
 });

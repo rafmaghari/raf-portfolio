@@ -59,14 +59,28 @@ test('scroll, pointer and keyboard interaction leave the opening page in place',
   }
 });
 
-test('reduced motion bypasses both the original hero and the cinematic', async ({ page }) => {
+test('reduced motion uses a short crossfade to the still, without cracks, film or audio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    document.addEventListener('animationstart', event => {
+      if (event.animationName !== 'doom-takeover-crossfade' || !(event.target as Element).matches('.doom-takeover-landscape')) return;
+      const root = document.documentElement;
+      root.dataset.testFades = String(Number(root.dataset.testFades ?? 0) + 1);
+      root.dataset.testHasShards = String(!!document.querySelector('.doom-takeover-cracks, .doom-shard'));
+    });
+  });
   await page.goto('/');
+  await expect(portrait(page)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-test-fades', '1');
+  await expect(page.locator('html')).toHaveAttribute('data-test-has-shards', 'false');
   await expect(replay(page)).toBeVisible();
   await expect(portrait(page)).toBeHidden();
   await expect(skip(page)).toBeHidden();
   await expect(cinematic(page)).toHaveCount(0);
   await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
+  await replay(page).click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-fades', '2');
+  await expect(replay(page)).toBeFocused();
 });
 
 test('idle first visit starts at 2 seconds, loads muted audio on demand, and opens the film once', async ({ page }) => {
