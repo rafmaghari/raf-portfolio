@@ -2,6 +2,14 @@ import { expect, test } from './doomsday-season';
 
 const phoneSizes = [[360, 740], [390, 844], [430, 932], [740, 360], [568, 320]] as const;
 
+// Authored desktop poster slots: horizontal center, rise from the foot, and relative scale.
+const posterSlots = [
+  [58, 12, 1.05], [71, 9, .92], [65, 16, .86], [57, 22, .84], [42, 8, .9], [44, 19, .8],
+  [23, 38, .92], [35, 33, .9], [80, 60, .78], [30, 19, .86], [92, 22, .84], [77, 14, .82],
+  [64, 32, .95], [73, 35, .84], [85, 33, .8], [79, 41, .76], [85, 15, .86], [16, 29, .78],
+  [22, 14, .88], [11, 21, .8], [7, 10, .86], [33, 9, .9], [17, 9, .84], [5, 28, .7],
+];
+
 test.use({ colorScheme: 'light', reducedMotion: 'no-preference' });
 
 for (const [width, height] of phoneSizes) {
@@ -15,7 +23,7 @@ for (const [width, height] of phoneSizes) {
       type Bounds = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'>;
       const rounds = new Set<string>(), problems = new Set<string>();
       let formation = 0, standoffCast = 0;
-      let lastSample = -Infinity;
+      let lastSample = -Infinity, settledChecks = 0;
       const stageBounds = () => stage.getBoundingClientRect();
       const inside = (a: Bounds, b: Bounds) => a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
       const overlaps = (a: Bounds, b: Bounds) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
@@ -49,28 +57,44 @@ for (const [width, height] of phoneSizes) {
         }
         if (panels.length) return;
         const mask = stage.querySelector('img[data-doom-figure]')?.getBoundingClientRect();
-        const roster = stage.querySelectorAll<SVGGraphicsElement>('.film-roster .toon');
+        const formationFrame = stage.querySelector('.film-roster')!;
+        const frame = formationFrame.getBoundingClientRect();
+        const roster = formationFrame.querySelectorAll<SVGGraphicsElement>('.toon');
         if (mask) {
           standoffCast = Math.max(standoffCast, roster.length);
           if (!inside(mask, stageBounds()) || controls.some(control => overlaps(mask, control))) problems.add('Mask exceeds the stage or overlaps controls');
         } else formation = Math.max(formation, roster.length);
         for (const [index, shape] of [...roster].entries()) {
           const art = ink(shape);
-          if (!inside(art, shape.ownerSVGElement!.getBoundingClientRect()) || !inside(art, stageBounds())) problems.add(`Formation clipped figure ${index + 1}`);
-          if (art.height < 25) problems.add(`Formation tiny figure ${index + 1}`);
-          if (controls.some(control => overlaps(art, control)) || scene.some(other => overlaps(other, art))) problems.add('Formation overlaps itself or a control');
-          scene.push(art);
+          if (!inside(art, frame) || !inside(art, stageBounds()) || getComputedStyle(shape.ownerSVGElement!).overflow !== 'visible') {
+            problems.add(`Formation clipped figure ${index + 1}`);
+          }
+          if (art.height < 20) problems.add(`Formation tiny figure ${index + 1}`);
+          if (controls.some(control => overlaps(art, control))) problems.add('Formation overlaps a player control');
+          const character = shape.closest<HTMLElement>('.char')!;
+          if (character.getAnimations().some(animation => animation.playState === 'running')) continue;
+          const box = character.getBoundingClientRect(), style = getComputedStyle(character);
+          const x = Number.parseFloat(style.getPropertyValue('--slot-x'));
+          const b = Number.parseFloat(style.getPropertyValue('--slot-b'));
+          const scale = Number(style.getPropertyValue('--slot-scale'));
+          if (Math.abs(box.left + box.width / 2 - (frame.left + frame.width * x / 100)) > 1 ||
+              Math.abs(box.bottom - (frame.bottom - frame.height * b / 100)) > 1 ||
+              Math.abs(box.width - frame.width * scale / 12) > 1 || Number(style.zIndex) !== 100 - b) {
+            problems.add(`Formation figure ${index + 1} does not follow the desktop projection`);
+          }
+          settledChecks++;
         }
       };
       requestAnimationFrame(sample);
       return () => {
-        if (stage.clientWidth < stage.clientHeight) {
-          const copy = [...stage.querySelectorAll('.end :is(.end-title, .end-footer)')].map(part => part.getBoundingClientRect());
-          for (const hero of stage.querySelectorAll<SVGGraphicsElement>('.film-roster .toon')) {
-            if (copy.some(part => overlaps(ink(hero), part))) problems.add('Portrait end card overlaps a hero');
-          }
+        const copy = [...stage.querySelectorAll('.end :is(h2, p, button)')].map(part => part.getBoundingClientRect());
+        const heroes = [...stage.querySelectorAll<HTMLElement>('.film-roster .char')];
+        for (const hero of heroes) {
+          const head = hero.querySelector<SVGGraphicsElement>('.toon > g:nth-child(2)')!;
+          if (copy.some(part => overlaps(ink(head), part))) problems.add('End-card copy overlaps a face');
         }
-        return { rounds: [...rounds], formation, standoffCast, problems: [...problems] };
+        const slots = heroes.map(hero => ['--slot-x', '--slot-b', '--slot-scale'].map(prop => Number.parseFloat(hero.style.getPropertyValue(prop))));
+        return { rounds: [...rounds], formation, standoffCast, slots, settledChecks, problems: [...problems] };
       };
     });
     const headline = dialog.getByRole('heading', { name: 'See you in cinemas', exact: true });
@@ -79,6 +103,8 @@ for (const [width, height] of phoneSizes) {
     expect(audit.rounds).toHaveLength(8);
     expect(audit.formation).toBe(24);
     expect(audit.standoffCast).toBe(24);
+    expect(audit.slots).toEqual(posterSlots);
+    expect(audit.settledChecks).toBeGreaterThanOrEqual(24);
     expect(audit.problems).toEqual([]);
     const credit = dialog.getByText(/Not affiliated with Marvel Studios/);
     await expect(credit).toBeInViewport({ ratio: 1 });

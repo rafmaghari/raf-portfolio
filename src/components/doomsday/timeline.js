@@ -195,7 +195,7 @@ export function playCinematic(stage, onComplete, readScoreTime) {
     return element;
   }
   function placeChar(options, slot, zIndex) {
-    const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options, compact.matches)) + '<div class="sh"></div>');
+    const character = el('div', 'char', (options.raf ? rafChibi() : chibi(options)) + '<div class="sh"></div>');
     if (options.raf) character.dataset.doomRaf = 'front';
     character.style.setProperty('--slot-x', `${slot.x}%`);
     character.style.setProperty('--slot-b', `${slot.b}%`);
@@ -291,7 +291,7 @@ export function playCinematic(stage, onComplete, readScoreTime) {
         T(() => {
           clearTrip();
           b.heroes.forEach(hero => placeChar(hero.o, hero.slot, zOf(hero.slot.b)).animate(
-            [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }],
+            [{ opacity: 0, scale: .96 }, { opacity: 1, scale: 1 }],
             { duration: 320, fill: 'backwards', easing: 'ease-out' },
           ));
         }, 250);

@@ -153,8 +153,11 @@
 @media (max-width: 760px), (max-height: 500px) {
   [data-doomsday-stage] {
     --char-width: clamp(42px, 14vw, 85px);
-    --roster-top: calc(var(--film-bar) + 18px);
-    --roster-bottom: calc(var(--film-foot, var(--film-bar)) + 16px);
+    --formation-top: calc(var(--film-bar) + 51px);
+    --formation-footer: calc(var(--film-foot, var(--film-bar)) + 65px);
+    /* Fit a 16:10 poster plane; its occupied span is ~5–76% up from the foot. */
+    --formation-width: min(calc(100vw - 8px), calc((100dvh - var(--formation-top) - var(--formation-footer)) * 2.2));
+    --formation-bottom: calc(var(--formation-footer) - var(--formation-width) * .03125);
   }
   [data-doomsday-stage] .raf-set-lockup { left: 50%; top: calc(var(--film-bar) + 20px); bottom: auto; transform: translateX(-50%); width: min(62vw, 260px); }
   [data-doomsday-stage] [data-doom-role="trip"] {
@@ -198,40 +201,42 @@
   [data-doomsday-stage] .panel .speed { opacity: .38; }
   [data-doomsday-stage]:has([data-doom-role="trip"]:not(:empty)) .film-roster { visibility: hidden; }
   [data-doomsday-stage] .film-roster {
-    inset: var(--roster-top) 10px var(--roster-bottom);
-    display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
-    place-items: center;
+    /* Scale the desktop 120px figures and their authored slots in the same plane. */
+    --char-width: calc(var(--formation-width) / 12);
+    inset: auto auto var(--formation-bottom) calc(50% - var(--formation-width) / 2);
+    width: var(--formation-width);
+    height: calc(var(--formation-width) * .625);
   }
-  [data-doomsday-stage] .film-roster > .char {
-    position: relative; left: auto; bottom: auto; margin: 0; transform: none; width: min(88%, 9dvh);
-  }
+  /* Desktop silhouettes may extend past their own SVG, e.g. Sam's wings. */
+  [data-doomsday-stage] .film-roster .char svg { overflow: visible; }
   [data-doomsday-stage] .doom-figure { width: min(27vw, 12dvh); }
-  [data-doomsday-stage] .end { backdrop-filter: blur(1.25px); }
-  [data-doomsday-stage] .end h2 { max-width: none; }
-}
-@media (max-width: 760px) and (min-height: 501px) {
-  /* Set copy in the gaps between the four rows rather than over their faces. */
   [data-doomsday-stage] .end {
-    --end-gap: 5px;
-    padding: var(--roster-top) 12px var(--roster-bottom);
-    grid-template-rows: repeat(4, minmax(0, 1fr));
+    --end-top: calc(var(--film-bar) + 4px);
+    --end-gap: 4px;
+    align-content: space-between;
+    padding-bottom: calc(var(--film-foot, var(--film-bar)) + 4px);
+    backdrop-filter: blur(1.25px);
   }
   [data-doomsday-stage] .end-copy { display: contents; }
   [data-doomsday-stage] .end-copy::before { content: none; }
-  [data-doomsday-stage] .end-title { grid-row: 1; }
-  [data-doomsday-stage] .end-footer { grid-row: 3; }
-  [data-doomsday-stage] :is(.end-title, .end-footer) { align-self: end; translate: 0 50%; }
+  [data-doomsday-stage] .end h2, [data-doomsday-stage] .end .credit { max-width: none; }
   [data-doomsday-stage] .end p { line-height: 1.25; }
   [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
 }
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-doomsday-stage] {
+    --formation-width: calc(100vw - 8px);
+    --formation-bottom: 25dvh;
+  }
+  [data-doomsday-stage] .end {
+    --end-top: max(calc(var(--film-bar) + 8px), 12dvh);
+    padding-bottom: max(calc(var(--film-foot, var(--film-bar)) + 8px), 10dvh);
+  }
+  [data-doomsday-stage] .end .credit { max-width: 36ch; }
+}
 @media (max-height: 500px) {
   [data-doomsday-stage] { --film-foot: clamp(8px, 3dvh, 18px); }
-  [data-doomsday-stage] .film-roster { grid-template: repeat(3, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
-  [data-doomsday-stage] .film-roster > .char { width: min(88%, 14dvh); }
   [data-doomsday-stage] .doom-figure { width: min(20vw, 28dvh); }
-  [data-doomsday-stage] .end { --end-top: calc(var(--film-bar) + 8px); --end-gap: 4px; }
-  [data-doomsday-stage] .end :is(.end-actions, .credit) { margin-top: 0; }
-  [data-doomsday-stage] .end .credit { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-doomsday-stage] :is(.bar, .speed) { animation: none; transition: none; }
