@@ -86,6 +86,10 @@
   position: absolute; left: 50%; bottom: -8%; width: var(--close-up); aspect-ratio: 3 / 4;
   margin-left: calc(var(--close-up) / -2); transform-origin: 50% 100%;
 }
+/* Give the new helmet and trident the full desktop art lane, above the diagonal foot. */
+@media (min-width: 761px) and (min-height: 501px) {
+  [data-doomsday-stage] .panel-full-figure .hero { --close-up: min(300px, 35dvh, 74%); bottom: 3%; }
+}
 [data-doomsday-stage] .panel .cap { position: absolute; inset: 9% 9% auto 12%; z-index: 3; }
 [data-doomsday-stage] .panel .cap small { display: block; font: 700 11px/1.25 ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
 [data-doomsday-stage] .panel .cap b { display: block; font: 900 clamp(18px, 2.6vw, 34px)/1.03 var(--font-syne), system-ui; text-transform: uppercase; letter-spacing: -.01em; text-shadow: 0 3px 0 #0006; }

@@ -3,7 +3,9 @@ import { firstShowcaseMs, showcaseMs, revealStepMs, endCardMs } from './reveal-b
 
 // Chibi art, cast positions and shot timings from the Doomsday v5 prototype.
 function chibi(o, compact = false){
-  const viewBox = !compact ? '0 0 120 160' : o.bigWings ? '-40 -8 200 172' : o.antman ? '0 -25 120 189' : '0 -8 120 172';
+  const viewBox = compact
+    ? (o.bigWings ? '-40 -8 200 172' : o.antman ? '0 -25 120 189' : '0 -8 120 172')
+    : (o.horns || o.wingAnkles ? '0 -8 120 168' : '0 0 120 160');
   const s=o.skin||'#f2c9a0', suit=o.suit||'#334', acc=o.acc||'#ccc', hair=o.hair||'#222';
   let back='',head='',over='';
   if(o.cape) back+=`<path d="M38 88 Q60 80 82 88 L92 150 Q60 158 28 150Z" fill="${o.cape}"/>`;
@@ -23,6 +25,12 @@ function chibi(o, compact = false){
   if(o.emblem==='stripe') body+=`<path d="M38 100 L82 100 L82 108 L38 108Z" fill="${acc}"/>`;
   if(o.emblem==='wings') body+=`<path d="M40 98 L60 110 L80 98 L80 104 L60 116 L40 104Z" fill="${acc}"/>`;
   if(o.vest) body+=`<rect x="44" y="88" width="32" height="28" rx="6" fill="${o.vest}"/>`;
+  if(o.horns) body+=`<path d="M41 89 L60 103 L79 89 L74 100 L60 112 L46 100Z" fill="#d9b656"/><path d="M30 113 H39 V120 H30Z M81 113 H90 V120 H81Z" fill="#e1bf5b"/>`;
+  if(o.wingAnkles) body+=`<path d="M39 115 Q60 119 81 115 L78 131 H66 L60 127 L54 131 H42Z" fill="#286d50"/>
+    <path d="M40 115 Q60 119 80 115 M44 120 q3 5 6 0 q3 5 6 0 q4 5 8 0 q3 5 6 0 q3 5 6 0 M47 125 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0" fill="none" stroke="#9ac791" stroke-width="1.5"/>
+    <path d="M48 96 Q52 100 57 99 M63 99 Q68 100 72 96" fill="none" stroke="#814631" stroke-linecap="round" stroke-width="1.4"/>`;
+  if(o.shuri) body+=`<path d="M29 106 L39 109 V122 L30 124 Q26 122 27 116Z M91 106 L81 109 V122 L90 124 Q94 122 93 116Z" fill="#34274e"/>
+    <path d="M29 110 L35 113 L30 116 M91 110 L85 113 L90 116" fill="none" stroke="#d695ff" stroke-width="2" stroke-linecap="round"/>`;
   // head
   const hy=50;
   if(!o.helmet) head+=`<ellipse cx="26" cy="${hy+6}" rx="6" ry="8" fill="${s}"/><ellipse cx="94" cy="${hy+6}" rx="6" ry="8" fill="${s}"/>`;
@@ -54,7 +62,8 @@ function chibi(o, compact = false){
   if(o.glasses) head+=`<circle cx="48" cy="${hy+6}" r="9" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="72" cy="${hy+6}" r="9" fill="none" stroke="#111" stroke-width="2.5"/><path d="M57 ${hy+6} h6" stroke="#111" stroke-width="2.5"/>`;
   if(o.visor) head+=`<rect x="30" y="${hy-2}" width="60" height="14" rx="7" fill="#222"/><rect data-visor="" x="34" y="${hy+1}" width="52" height="8" rx="4" fill="${o.visor}"/>`;
   if(o.domino) head+=`<path d="M34 ${hy} Q48 ${hy-8} 60 ${hy+2} Q72 ${hy-8} 86 ${hy} L84 ${hy+12} Q72 ${hy+8} 60 ${hy+10} Q48 ${hy+8} 36 ${hy+12}Z" fill="${o.domino}"/><ellipse cx="48" cy="${hy+5}" rx="4" ry="3" fill="#fff"/><ellipse cx="72" cy="${hy+5}" rx="4" ry="3" fill="#fff"/>`;
-  if(o.horns) head+=`<path d="M38 26 Q26 0 14 -6 Q30 6 32 32Z M82 26 Q94 0 106 -6 Q90 6 88 32Z" fill="#c9a227"/>`;
+  if(o.horns) head+=`<path d="M31 45 Q30 28 18 18 Q32 20 44 37 L60 30 L76 37 Q88 20 102 18 Q90 28 89 45 L91 59 L84 66 L81 44 L60 40 L39 44 L36 66 L29 59Z" fill="#d9b656"/>
+    <path d="M34 39 Q30 28 23 22 M86 39 Q90 28 97 22 M44 40 L60 35 L76 40" fill="none" stroke="#ffe8a2" stroke-width="1.5" stroke-linecap="round"/>`;
   if(o.mag) head+=`<path d="M24 54 Q22 12 60 10 Q98 12 96 54 L90 54 Q90 26 60 24 Q30 26 30 54Z" fill="#b3202a"/><path d="M52 10 L60 24 L68 10" fill="#7a1018"/>`;
   if(o.antman) head+=`<path d="M40 20 Q30 0 22 -2 M80 20 Q90 0 98 -2" stroke="#222" stroke-width="3" fill="none"/><rect x="36" y="44" width="20" height="16" rx="8" fill="#e33"/><rect x="64" y="44" width="20" height="16" rx="8" fill="#e33"/>`;
   if(o.bigWings) back+=`<path d="M40 96 Q-10 60 -40 20 Q-20 70 -30 80 Q0 90 38 112Z M80 96 Q130 60 160 20 Q140 70 150 80 Q120 90 82 112Z" fill="#cfd6de" stroke="#8a96a8" stroke-width="2"/><path d="M-30 30 L30 100 M150 30 L90 100" stroke="#c8102e" stroke-width="3"/>`;
@@ -62,7 +71,10 @@ function chibi(o, compact = false){
   if(o.fur) back+=`<path d="M30 86 Q60 70 90 86 Q96 100 90 110 Q60 96 30 110 Q24 100 30 86Z" fill="#e9e2d0"/>`;
   if(o.goggles) head+=`<rect x="34" y="44" width="52" height="16" rx="8" fill="#222"/><circle cx="48" cy="52" r="5" fill="#9ad"/><circle cx="72" cy="52" r="5" fill="#9ad"/>`;
   if(o.ears) head+=`<path d="M26 48 L14 36 L28 58Z M94 48 L106 36 L92 58Z" fill="${s}"/>`;
-  if(o.wingAnkles) over+=`<path d="M44 150 l-10 -6 6 10z M76 150 l10 -6 -6 10z" fill="#e9f5ff"/>`;
+  if(o.shuri) head+=`<path d="M39 60 L44 65 L47 63 M81 60 L76 65 L73 63" fill="none" stroke="#a96de0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M57 49 h.1 M60 47 h.1 M63 49 h.1 M51 66 h.1 M55 70 h.1 M60 72 h.1 M65 70 h.1 M69 66 h.1" fill="none" stroke="#edd18e" stroke-width="2.3" stroke-linecap="round"/>`;
+  if(o.wingAnkles) over+=`<path d="M46 148 Q37 138 29 137 L33 144 L30 144 Q34 152 46 152Z M74 148 Q83 138 91 137 L87 144 L90 144 Q86 152 74 152Z" fill="#e9f5ff"/>
+    <path d="M33 144 L44 150 M87 144 L76 150" stroke="#86b6c9" stroke-width="1.5"/>`;
   if(o.gambit) head+=`<path d="M28 44 Q30 14 60 14 Q90 14 92 44 Q86 36 60 36 Q34 36 28 44Z" fill="#c2378a"/>`;
   // props
   if(o.prop==='hammer') over+=`<rect x="92" y="96" width="5" height="30" fill="#6b4b2a"/><rect x="82" y="84" width="26" height="16" rx="3" fill="#b8c0c8"/>`;
@@ -73,6 +85,10 @@ function chibi(o, compact = false){
   if(o.prop==='metalarm') over+=`<rect x="80" y="92" width="12" height="30" rx="5" fill="#c0c6cc"/><path d="M82 98 h8 M82 104 h8 M82 110 h8" stroke="#8a9096" stroke-width="1.5"/>`;
   if(o.prop==='claws') over+=`<path d="M88 122 l-2 14 M92 122 l0 15 M96 122 l2 14" stroke="#ddd" stroke-width="2"/>`;
   if(o.prop==='magic') over+=`<circle cx="98" cy="112" r="10" fill="#39ff88" opacity=".7"/><circle cx="98" cy="112" r="18" fill="#39ff88" opacity=".18"/>`;
+  if(o.prop==='trident') over+=`<path d="M86 147 L102 65" fill="none" stroke="#392820" stroke-width="6" stroke-linecap="round"/>
+    <path d="M86 147 L102 65 M93 48 L91 60 Q91 66 102 65 Q112 65 113 58 L115 51" fill="none" stroke="#f3cb77" stroke-width="3" stroke-linecap="round"/>
+    <path d="M90 50 L95 42 L96 52Z M99 52 L107 40 L107 54Z M111 52 L117 45 L118 54Z" fill="#f3cb77"/>
+    <path d="M84 109 Q88 106 93 109 L92 116 Q88 120 83 116Z" fill="${s}"/>`;
   const op=o.ghost?'opacity=".45"':'';
   const shine=(o.hairStyle&&o.hairStyle!=='none'&&!o.helmet)?`<path d="M40 24 Q56 16 74 20" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>`:'';
   return `<svg viewBox="${viewBox}" ${op}><g class="toon" filter="url(#tOutline)"><g transform="translate(60 156) scale(.88) translate(-60 -156)">${back}${body}</g><g transform="translate(60 86) scale(1.22) translate(-60 -86)">${head}${shine}</g>${over}</g></svg>`;
@@ -82,7 +98,7 @@ function chibi(o, compact = false){
 
 /* ---------- cast, laid out like the Doomsday line-up poster ----------
    Avengers upper-left, Fantastic Four upper-right,
-   Sam flies top-right; Thunderbolts lower-left; Wakanda + Shang-Chi lower-right;
+   Sam flies top-right; New Avengers lower-left; Shuri + Shang-Chi lower-right;
    the X-Men form the front centre around Cyclops; Raf stands at the very front.
    x = % across, b = % up from the bottom, s = scale (smaller = further back). */
 const BEATS=[
@@ -104,19 +120,19 @@ const BEATS=[
  {chapter:'Avengers',heroes:[
   {name:'Ant-Man',power:'Tiny one second, giant the next',fx:'grow',bg:['#330808','#ff5252'],slot:{x:30,b:19,s:.86},o:{helmet:'#b3202a',antman:true,suit:'#b3202a',belt:'#222',noEyes:true}},
   {name:'Shang-Chi',power:'Master of the Ten Rings',fx:'rings',bg:['#33080c','#e9c46a'],slot:{x:92,b:22,s:.84},o:{hairStyle:'short',hair:'#111',suit:'#a3161e',prop:'rings',belt:'#e9c46a'}},
-  {name:'Black Panther',power:'Wakanda forever',fx:'kinetic',bg:['#140a24','#b98cff'],slot:{x:77,b:14,s:.82},o:{helmet:'#151515',panther:true,suit:'#151515',belt:'#c9a227',noEyes:true}},
+  {name:'Shuri',power:'Black Panther',fx:'kinetic',bg:['#140a24','#b98cff'],slot:{x:77,b:14,s:.82},o:{helmet:'#151515',panther:true,shuri:true,suit:'#151515',belt:'#c9a227',noEyes:true}},
  ]},
  {chapter:'Fantastic Four',heroes:[
   {name:'Mister Fantastic',power:'Stretches beyond limits',fx:'stretch',bg:['#081a40','#4f9dff'],slot:{x:64,b:32,s:.95},o:{hairStyle:'short',hair:'#3b2a20',beard:'#3b2a20',suit:'#eef2f7',vest:'#1d4fa8',emblem:'4'}},
   {name:'Invisible Woman',power:'Unseen, unbreakable force fields',fx:'field',bg:['#0a2033','#a5d8ff'],slot:{x:73,b:35,s:.84},o:{hairStyle:'long',hair:'#f2d27a',suit:'#1d4fa8',emblem:'4'}},
   {name:'Human Torch',power:'Flame on!',fx:'fire',bg:['#3a1204','#ff8a1a'],slot:{x:85,b:33,s:.8},o:{hairStyle:'short',hair:'#e0b04a',suit:'#1d4fa8',emblem:'4'}},
  ]},
- {chapter:'Heavy hitters',heroes:[
+ {chapter:'Worlds Collide',heroes:[
   {name:'The Thing',power:"It's clobberin' time",fx:'smash',bg:['#331a08','#ff8a3d'],slot:{x:79,b:41,s:.76},o:{skin:'#e07a3a',rock:true,suit:'#1d4fa8',emblem:'4',legs:'#e07a3a',armL:'#e07a3a',armR:'#e07a3a'}},
-  {name:"M'Baku",power:'Strength of the mountain',fx:'smash',bg:['#1a1410','#d8c8a0'],slot:{x:85,b:15,s:.86},o:{skin:'#5a3a26',beard:'#111',hairStyle:'short',hair:'#111',suit:'#3a3430',fur:true}},
-  {name:'Red Guardian',power:'Super-soldier swagger',fx:'smash',bg:['#330808','#e23b45'],slot:{x:16,b:29,s:.78},o:{hairStyle:'short',hair:'#3b2a20',beard:'#5a3b22',suit:'#b3202a',emblem:'star',acc:'#f5c542',skin:'#efc9a6'}},
+  {name:'Namor',power:'King of Talokan',fx:'water',fullFigure:true,bg:['#06212d','#61ddcf'],slot:{x:85,b:15,s:.86},o:{skin:'#b87754',suit:'#b87754',boots:'#b87754',hairStyle:'swoop',hair:'#211d22',ears:true,wingAnkles:true,prop:'trident'}},
+  {name:'Loki',power:'God of Mischief',fx:'psychic',fullFigure:true,bg:['#0c281a','#96e67e'],slot:{x:16,b:29,s:.78},o:{hairStyle:'long',hair:'#1d1a22',horns:true,suit:'#1e6246',cape:'#143f31',belt:'#b9993b',prop:'magic'}},
  ]},
- {chapter:'Thunderbolts*',heroes:[
+ {chapter:'New Avengers',heroes:[
   {name:'Yelena Belova',power:'Trained to never lose',fx:'kick',bg:['#1c1c1c','#f2d27a'],slot:{x:22,b:14,s:.88},o:{hairStyle:'long',hair:'#f2d27a',suit:'#2a2e2a',vest:'#3a3f3a',belt:'#555'}},
   {name:'Winter Soldier',power:'Vibranium arm, never misses',fx:'punch',bg:['#1a1d22','#c0c6cc'],slot:{x:11,b:21,s:.8},o:{hairStyle:'long',hair:'#2a1d15',suit:'#2a2a2a',prop:'metalarm',emblem:'stripe',acc:'#8a9096'}},
   {name:'U.S. Agent',power:'A shield and a grudge',fx:'shield',bg:['#1a0a0a','#c8102e'],slot:{x:7,b:10,s:.86},o:{hairStyle:'short',hair:'#3b2a20',suit:'#1b1b22',emblem:'stripe',acc:'#c8102e',prop:'shield'}},
@@ -245,7 +261,7 @@ export function playCinematic(stage, onComplete, readScoreTime) {
         const content = compact.matches
           ? `<div class="panel-art">${art}</div>${caption}<div class="figure-space">${figure}</div>`
           : `${art}${figure}${caption}`;
-        const pn = el('div', 'panel', content);
+        const pn = el('div', p.fullFigure ? 'panel panel-full-figure' : 'panel', content);
         trip.appendChild(pn);
         const h = pn.querySelector('.hero'), fx = pn.querySelector('.fxl');
         const delay = i * revealStepMs;
