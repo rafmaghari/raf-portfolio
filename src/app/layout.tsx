@@ -29,10 +29,34 @@ const themeBootstrap = `try {
   if (theme !== 'doom') document.documentElement.style.colorScheme = theme;
 } catch {}`;
 
+const title = "Rafael Maghari - Fullstack Developer";
+const description =
+  "Portfolio website of Rafael Maghari, a Fullstack Developer with 11 years of experience in the software industry.";
+const socialImage = {
+  url: "/rafael-maghari-social-card.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Rafael Maghari, Fullstack Developer, holding a laptop in a Code Coffee and Chill illustration",
+};
+
 export const metadata: Metadata = {
-  title: "Rafael Maghari - Fullstack Developer",
-  description:
-    "Portfolio website of Rafael Maghari, a Fullstack Developer with 11 years of experience in the software industry.",
+  metadataBase: new URL("https://rafmaghari.com"),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Rafael Maghari",
+    type: "website",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [socialImage],
+  },
 };
 
 export default function RootLayout({
