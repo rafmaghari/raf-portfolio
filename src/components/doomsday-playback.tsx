@@ -1,17 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, TAKEOVER_OPT_OUT } from "./doomsday/intro";
-import { useDoomsdaySound } from "./doomsday/useDoomsdaySound";
+import { useDoomsdaySound, type ScoreEntry } from "./doomsday/useDoomsdaySound";
+import { prepareFilm, type FilmPreparation } from "./doomsday/prepareFilm";
 import Takeover from "./doomsday/Takeover";
 import ThemeSwitch, { type BaseTheme } from "./ThemeSwitch";
 
-type Entry = "takeover" | "inventory";
+type Entry = "start" | "takeover" | "inventory";
 const PlaybackContext = createContext<(trigger: HTMLElement, entry: Entry) => void>(() => {});
 const BaseThemeContext = createContext<(theme: BaseTheme) => void>(() => {});
-type Session = { trigger: HTMLElement | null };
-type FilmProps = { onExit: () => void; focusExit: () => void; cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void; automatic: boolean };
+type Session = { trigger: HTMLElement | null; preparation: FilmPreparation };
+type Taking = { trigger: HTMLElement | null; reduced: boolean; pill: { top: number; right: number } | null };
 
 export function useDoomsdayPlayback() {
   return useContext(PlaybackContext);
@@ -42,7 +43,8 @@ function TakeoverOptOut({ onExit }: { onExit: () => void }) {
 export function DoomsdayPlayback({ children }: { children: ReactNode }) {
   const { setTheme } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
-  const [taking, setTaking] = useState<(Session & { reduced: boolean; pill: { top: number; right: number } | null }) | null>(null);
+  const [taking, setTaking] = useState<Taking | null>(null);
+  const preparation = useRef<FilmPreparation | null>(null);
   const [still, setStill] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const skipButton = useRef<HTMLButtonElement>(null);
@@ -53,7 +55,18 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     restoreFocusTo.current = undefined;
     focusPortfolio(trigger, ".doom-replay");
   }, []);
-  const { media, on, start, cueFilm, align, toggle, stop, readScoreTime, fadeOut } = useDoomsdaySound();
+  const { media, on, start, hold, mute, cueFilm, align, toggle, stop, readScoreTime, fadeOut } = useDoomsdaySound();
+  const cancel = useCallback(() => {
+    preparation.current?.cancel();
+    preparation.current = null;
+    stop(true);
+  }, [stop]);
+  useEffect(() => () => preparation.current?.cancel(), []);
+  const prepare = useCallback((entry: ScoreEntry, waitForFilm = false) => {
+    preparation.current?.cancel();
+    return preparation.current = prepareFilm(start(entry, waitForFilm));
+  }, [start]);
+  const fail = useCallback(() => stop(true), [stop]);
   const settle = useCallback(() => {
     const root = document.documentElement;
     delete root.dataset.doomIntro;
@@ -66,18 +79,18 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       setTaking(null);
     }
     root.dataset.doomIntro = "cancelled";
-    stop(true);
+    cancel();
     setStill(false);
     setTheme(theme);
-  }, [setTheme, stop]);
-  const close = useCallback(() => { stop(); setSession(null); }, [stop]);
+  }, [cancel, setTheme]);
+  const close = useCallback(() => { cancel(); setSession(null); }, [cancel]);
   const skip = useCallback((trigger?: HTMLElement | null) => {
-    stop();
+    cancel();
     settle();
     restoreFocusTo.current = trigger ?? null;
     setTaking(null);
     requestAnimationFrame(restoreFocus);
-  }, [restoreFocus, settle, stop]);
+  }, [cancel, restoreFocus, settle]);
   useLayoutEffect(() => {
     if (!taking) restoreFocus();
   }, [restoreFocus, taking]);
@@ -87,13 +100,13 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     if (Date.now() < DOOM_TAKEOVER_CUTOFF) return false;
     root.dataset.doomRetired = "";
     if (root.dataset.doomIntro === "taking") {
-      stop();
+      cancel();
       restoreFocusTo.current = null;
       setTaking(null);
     }
     delete root.dataset.doomIntro;
     return true;
-  }, [stop]);
+  }, [cancel]);
   useEffect(() => {
     let timer: number;
     const schedule = () => {
@@ -112,17 +125,14 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", schedule);
     };
   }, [retireIfDue]);
-  const beginTakeover = useCallback((trigger: HTMLElement | null) => {
+  const beginTakeover = useCallback((trigger: HTMLElement | null, entry: ScoreEntry) => {
     document.documentElement.dataset.doomIntro = "taking";
     performance.mark("doom-takeover-start");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pill = page.current?.querySelector(".theme-switch")?.getBoundingClientRect();
     setTaking({ trigger, reduced, pill: pill ? { top: pill.top, right: window.innerWidth - pill.right } : null });
-    if (!reduced) {
-      start(trigger ? "takeover" : "idle");
-      void import("./doomsday/Cinematic").catch(() => {});
-    }
-  }, [start]);
+    if (!reduced) prepare(entry);
+  }, [prepare]);
   useEffect(() => {
     const root = document.documentElement;
     window.dispatchEvent(new Event(INTRO_READY));
@@ -144,7 +154,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => {
       if (retireIfDue() || root.dataset.doomIntro !== "pending") return;
       if (document.hidden || window.scrollY > 0) { cancel(); return; }
-      beginTakeover(null);
+      beginTakeover(null, "idle");
     }, Math.max(0, origin + INTRO_DELAY_MS - performance.now()));
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [beginTakeover, retireIfDue, skip]);
@@ -161,14 +171,14 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     }, options);
     const reduce = () => {
       if (motion.matches && !taking.reduced) {
-        stop();
+        cancel();
         setTaking({ ...taking, reduced: true });
       }
     };
     motion.addEventListener("change", reduce, options);
     reduce();
     return () => controller.abort();
-  }, [skip, stop, taking]);
+  }, [cancel, skip, taking]);
   const finish = useCallback(() => {
     const root = document.documentElement;
     if (retireIfDue() || !taking || root.dataset.doomIntro !== "taking") return;
@@ -179,22 +189,25 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     }
     delete root.dataset.doomIntro;
     setTaking(null);
-    setSession(taking);
+    if (preparation.current) setSession({ trigger: taking.trigger, preparation: preparation.current });
   }, [retireIfDue, skip, taking]);
   const play = useCallback((button: HTMLElement, entry: Entry) => {
-    if (retireIfDue() && entry === "takeover") return;
+    if (retireIfDue() && entry !== "inventory") return;
     settle();
     setTaking(null);
     setStill(false);
-    if (entry === "takeover") beginTakeover(button);
+    if (entry !== "inventory") beginTakeover(button, entry);
     else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setStill(true);
       focusPortfolio(button, ".inventory-open-button");
     } else {
-      start("film");
-      setSession({ trigger: button });
+      setSession({ trigger: button, preparation: prepare("film", true) });
     }
-  }, [beginTakeover, retireIfDue, settle, start]);
+  }, [beginTakeover, prepare, retireIfDue, settle]);
+  const retry = useCallback(() => {
+    if (!session) return;
+    setSession({ ...session, preparation: prepare(session.trigger ? "film" : "idle", true) });
+  }, [prepare, session]);
   const replay = useCallback(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       close();
@@ -216,7 +229,9 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       </div>
       {taking && !taking.reduced && <SoundToggle on={on} toggle={toggle} />}
       <div className="sr-only doom-still-status" role="status">{still ? "Reduced motion is on. Showing the Doomsday still." : ""}</div>
-      {session && <PlaybackDialog session={session} settle={settle} onClose={close} audioOn={on} toggleAudio={toggle} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={replay} />}
+      {session && <PlaybackDialog session={session} settle={settle} onClose={close} onRetry={retry} onChooseTheme={chooseBaseTheme}
+        audioOn={on} toggleAudio={toggle} holdAudio={hold} muteAudio={mute} stopAudio={fail}
+        cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={replay} />}
     </PlaybackContext.Provider>
   );
 }
@@ -231,56 +246,83 @@ function SoundToggle({ on, toggle }: { on: boolean; toggle: () => void }) {
   </button>;
 }
 
-function PlaybackDialog({ session, settle, onClose, audioOn, toggleAudio, cueFilm, readScoreTime, fadeOut, onReplay }: {
-  session: Session; settle: () => void; onClose: () => void; audioOn: boolean; toggleAudio: () => void;
+function PlaybackDialog({ session, settle, onClose, onRetry, onChooseTheme, audioOn, toggleAudio, holdAudio, muteAudio, stopAudio, cueFilm, readScoreTime, fadeOut, onReplay }: {
+  session: Session; settle: () => void; onClose: () => void; onRetry: () => void; onChooseTheme: (theme: BaseTheme) => void;
+  audioOn: boolean; toggleAudio: () => void; holdAudio: () => void; muteAudio: () => void; stopAudio: () => void;
   cueFilm: () => void; readScoreTime: () => number | null; fadeOut: (duration: number) => void; onReplay: () => void;
 }) {
+  const { trigger, preparation } = session;
+  const { Film, phase, count, total } = useSyncExternalStore(preparation.subscribe, preparation.getSnapshot, preparation.getSnapshot);
   const dialog = useRef<HTMLDialogElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
-  const [Film, setFilm] = useState<ComponentType<FilmProps> | null>(null);
-  const [failed, setFailed] = useState(false);
+  const retry = useRef<HTMLButtonElement>(null);
+  const focusTheme = useRef<BaseTheme | null>(null);
+  const loading = phase === "loading";
+  const failed = phase === "failed";
 
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
-    if (!session.trigger) settle();
+    if (!trigger) settle();
     exit.current?.focus();
     return () => {
       element.close();
-      focusPortfolio(session.trigger, ".doom-replay");
+      const theme = focusTheme.current;
+      const target = theme ? document.querySelector<HTMLElement>(`.doom-page [data-base-theme="${theme}"]`) : trigger;
+      focusPortfolio(target, ".doom-replay");
     };
-  }, [session, settle]);
-
+  }, [trigger, settle]);
+  useLayoutEffect(() => {
+    if (loading) holdAudio();
+    if (failed) {
+      stopAudio();
+      retry.current?.focus();
+    }
+    if (phase === "silent") muteAudio();
+  }, [failed, holdAudio, loading, muteAudio, phase, stopAudio]);
   useEffect(() => {
-    let active = true;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const checkMotion = () => {
       // The held finale can finish with fades alone; stop earlier shots with character motion.
       if (motion.matches && !dialog.current?.querySelector(".doom-dim")) onClose();
     };
     motion.addEventListener("change", checkMotion);
-    if (motion.matches) onClose();
-    else import("./doomsday/Cinematic")
-      .then(({ default: Cinematic }) => { if (active) setFilm(() => Cinematic); })
-      .catch(() => { if (active) setFailed(true); });
-    return () => {
-      active = false;
-      motion.removeEventListener("change", checkMotion);
-    };
+    checkMotion();
+    return () => motion.removeEventListener("change", checkMotion);
   }, [onClose]);
 
   return (
-    <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" data-doom-automatic={!session.trigger ? "" : undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
-      <SoundToggle on={audioOn} toggle={toggleAudio} />
+    <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" data-doom-automatic={!trigger ? "" : undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
+      {!failed && <SoundToggle on={audioOn} toggle={toggleAudio} />}
       <div className="doomsday-exit-actions">
         <button ref={exit} type="button" className="doomsday-exit" onClick={onClose}>Exit (Esc)</button>
         <TakeoverOptOut onExit={onClose} />
       </div>
-      {Film ? <Film onExit={onClose} focusExit={() => exit.current?.focus()} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={onReplay} automatic={!session.trigger} /> : (
-        <p role="status" className="doomsday-player-status">
-          {failed ? "The cinematic couldn’t load. Doom mode is on; try Replay Doomsday when you return." : "Loading Doomsday…"}
-        </p>
-      )}
+      {loading || failed ? (
+        <section className="doom-assembly" data-doom-assembly={phase} aria-labelledby="doom-assembly-title">
+          <div className="doom-assembly-mask" aria-hidden="true" />
+          <div className="doom-assembly-copy">
+            <h2 id="doom-assembly-title">{failed ? "The cinematic couldn’t load" : "Assembling heroes…"}</h2>
+            {failed ? <>
+              <p>Doom mode is still on. Retry the cinematic or return to the portfolio.</p>
+              <div className="doom-assembly-actions">
+                <button ref={retry} type="button" onClick={() => { exit.current?.focus(); onRetry(); }}>Retry</button>
+                <button type="button" onClick={onClose}>Back to portfolio</button>
+              </div>
+            </> : <>
+              <div className="doom-assembly-progress" role="progressbar" aria-label="Cinematic assets ready" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count} aria-valuetext={`${count} of ${total} ready`}>
+                <span style={{ transform: `scaleX(${count / total})` }} />
+              </div>
+              <p aria-hidden="true">{count} / {total} ready</p>
+              <div className="doom-assembly-theme"><ThemeSwitch onChoose={theme => {
+                focusTheme.current = theme;
+                onChooseTheme(theme);
+                onClose();
+              }} /></div>
+            </>}
+          </div>
+        </section>
+      ) : Film && <Film onExit={onClose} focusExit={() => exit.current?.focus()} cueFilm={cueFilm} readScoreTime={readScoreTime} fadeOut={fadeOut} onReplay={onReplay} automatic={!trigger} />}
     </dialog>
   );
 }

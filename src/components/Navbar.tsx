@@ -50,7 +50,7 @@ const Navbar = () => {
               ))}
             </div>
             <div className="flex items-center">
-              <ThemeSwitch onChoose={chooseTheme} onDoom={button => playDoomsday(button, "takeover")} />
+              <ThemeSwitch onChoose={chooseTheme} onDoom={button => playDoomsday(button, "start")} />
               <Cameo character="loki" />
             </div>
             <button

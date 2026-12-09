@@ -317,8 +317,6 @@ body:has(.doomsday-player[open]) { overflow: hidden; }
   background: #080f0c; color: #f0fff5; font-size: 13px; font-weight: 600; white-space: nowrap;
 }
 .doomsday-exit:focus-visible { outline: 2px solid var(--doom-accent, #2bd47a); outline-offset: 3px; }
-.doomsday-player-status { display: grid; place-content: center; height: 100%; text-align: center; padding: 24px; }
-
 @layer base {
   body {
     @apply bg-[#fafaf9] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased;
