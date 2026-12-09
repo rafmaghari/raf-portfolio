@@ -17,7 +17,7 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
   });
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/#top', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open inventory' })).toBeVisible();
   await expect(cinematic(page)).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass('light');
@@ -161,7 +161,7 @@ test('plays all eight triptychs to the end card, then keeps Doom mode without au
 });
 
 test('reducing motion during the dark beat keeps the reveal fade and disables the tremble', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#top');
   await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog.locator('.doom-dim')).toBeAttached({ timeout: 40000 });
@@ -191,7 +191,7 @@ test('first manual play seeks to the film with an AAC response that has no byte-
       return type.includes('opus') ? '' : canPlayType.call(this, type);
     };
   });
-  await page.goto('/');
+  await page.goto('/#top');
   const score = page.waitForResponse('**/doomsday/score.m4a');
   await playInventoryFilm(page);
   const dialog = cinematic(page);
@@ -209,7 +209,7 @@ test('first manual play seeks to the film with an AAC response that has no byte-
 });
 
 test('Esc and Exit return focus to the dedicated entry and keep Doom mode', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#top');
   await playInventoryFilm(page);
   const dialog = cinematic(page);
   await expect(dialog).toBeVisible();

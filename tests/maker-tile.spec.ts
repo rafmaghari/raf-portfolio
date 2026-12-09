@@ -5,7 +5,7 @@ import path from 'node:path';
 test.use({ colorScheme: 'light' });
 
 test('maker tile follows the theme and site icons are served intact', async ({ page, request }) => {
-  await page.goto('/');
+  await page.goto('/#top');
   const home = page.getByRole('link', { name: 'Raf Maghari, home' });
   await expect(home).toHaveAttribute('href', '/');
   const mark = home.locator('svg');

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY, TAKEOVER_OPT_OUT } from "./doomsday/intro";
+import { DOOM_TAKEOVER_CUTOFF, INTRO_DELAY_MS, INTRO_ORIGIN, INTRO_READY } from "./doomsday/intro";
 import { useDoomsdaySound, type ScoreEntry } from "./doomsday/useDoomsdaySound";
 import { prepareFilm, type FilmPreparation } from "./doomsday/prepareFilm";
 import Takeover from "./doomsday/Takeover";
@@ -26,18 +26,6 @@ function focusPortfolio(trigger: HTMLElement | null, inSeason: string) {
   const fallback = document.documentElement.hasAttribute("data-doom-retired") ? ".inventory-open-button" : inSeason;
   const target = trigger?.getClientRects().length ? trigger : document.querySelector<HTMLElement>(fallback);
   target?.focus({ preventScroll: true });
-}
-
-function optOutOfTakeover() {
-  document.documentElement.dataset.doomOptedOut = "";
-  try { localStorage.setItem(TAKEOVER_OPT_OUT, "1"); } catch { /* no persistent storage */ }
-}
-
-function TakeoverOptOut({ onExit }: { onExit: () => void }) {
-  return <button type="button" className="doom-optout" data-doom-intro-control onClick={() => {
-    optOutOfTakeover();
-    onExit();
-  }}>{"Don't show me again"}</button>;
 }
 
 export function DoomsdayPlayback({ children }: { children: ReactNode }) {
@@ -78,7 +66,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       restoreFocusTo.current = page.current?.querySelector<HTMLElement>(`[data-base-theme="${theme}"]`) ?? null;
       setTaking(null);
     }
-    root.dataset.doomIntro = "cancelled";
+    if (root.dataset.doomIntro !== "pending") root.dataset.doomIntro = "cancelled";
     cancel();
     setStill(false);
     setTheme(theme);
@@ -139,22 +127,31 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
     if (root.dataset.doomIntro === "skip") { skip(); return; }
     if (root.dataset.doomIntro !== "pending") return;
     const controller = new AbortController();
-    const cancel = () => { root.dataset.doomIntro = "cancelled"; };
-    const interrupt = (event: Event) => {
-      if (root.dataset.doomIntro !== "pending") return;
-      if (event instanceof KeyboardEvent && event.key === "Escape") {
-        event.preventDefault();
-        skip();
-      } else if (!(event.target as Element | null)?.closest?.("[data-doom-intro-control]")) cancel();
+    const options = { signal: controller.signal, capture: true };
+    const cancelForHash = () => {
+      if (root.dataset.doomIntro === "pending" && window.location.hash) {
+        root.dataset.doomIntro = "cancelled";
+        controller.abort();
+      }
     };
-    const options = { signal: controller.signal, capture: true, passive: true };
-    for (const event of ["pointerdown", "wheel", "scroll"]) document.addEventListener(event, interrupt, options);
-    document.addEventListener("keydown", interrupt, { ...options, passive: false });
+    document.addEventListener("keydown", event => {
+      if (root.dataset.doomIntro !== "pending" || event.key !== "Escape") return;
+      event.preventDefault();
+      skip();
+      controller.abort();
+    }, options);
+    window.addEventListener("hashchange", cancelForHash, options);
     const origin = performance.getEntriesByName(INTRO_ORIGIN, "mark")[0]?.startTime ?? performance.now();
-    const timer = window.setTimeout(() => {
-      if (retireIfDue() || root.dataset.doomIntro !== "pending") return;
-      if (document.hidden || window.scrollY > 0) { cancel(); return; }
+    const startWhenVisible = () => {
+      // In-page navigation can use history.pushState without firing hashchange.
+      cancelForHash();
+      if (retireIfDue() || root.dataset.doomIntro !== "pending" || document.hidden) return;
+      controller.abort();
       beginTakeover(null, "idle");
+    };
+    const timer = window.setTimeout(() => {
+      startWhenVisible();
+      if (document.hidden) document.addEventListener("visibilitychange", startWhenVisible, options);
     }, Math.max(0, origin + INTRO_DELAY_MS - performance.now()));
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [beginTakeover, retireIfDue, skip]);
@@ -224,8 +221,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
       {taking && <Takeover key={String(taking.reduced)} page={page} reduced={taking.reduced} onFinish={finish} />}
       {taking?.pill && <ThemeSwitch style={taking.pill} onChoose={chooseBaseTheme} />}
       <div className="doom-takeover-actions">
-        <button ref={skipButton} type="button" className="doom-intro-skip" data-doom-intro-control onClick={() => skip(taking?.trigger)}>Skip Doomsday</button>
-        {taking && <TakeoverOptOut onExit={() => skip(taking.trigger)} />}
+        <button ref={skipButton} type="button" className="doom-intro-skip" onClick={() => skip(taking?.trigger)}>Skip Doomsday</button>
       </div>
       {taking && !taking.reduced && <SoundToggle on={on} toggle={toggle} />}
       <div className="sr-only doom-still-status" role="status">{still ? "Reduced motion is on. Showing the Doomsday still." : ""}</div>
@@ -237,7 +233,7 @@ export function DoomsdayPlayback({ children }: { children: ReactNode }) {
 }
 
 function SoundToggle({ on, toggle }: { on: boolean; toggle: () => void }) {
-  return <button type="button" className="doom-sound" data-doom-intro-control onClick={toggle}>
+  return <button type="button" className="doom-sound" onClick={toggle}>
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 8h3l4-3v10l-4-3H3z" />
       {on ? <path d="M13 7q3 3 0 6m2-8q5 5 0 10" /> : <path d="m13 8 4 4m0-4-4 4" />}
@@ -294,10 +290,7 @@ function PlaybackDialog({ session, settle, onClose, onRetry, onChooseTheme, audi
   return (
     <dialog ref={dialog} aria-label="Doomsday cinematic" className="doomsday-player" data-doom-automatic={!trigger ? "" : undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
       {!failed && <SoundToggle on={audioOn} toggle={toggleAudio} />}
-      <div className="doomsday-exit-actions">
-        <button ref={exit} type="button" className="doomsday-exit" onClick={onClose}>Exit (Esc)</button>
-        <TakeoverOptOut onExit={onClose} />
-      </div>
+      <button ref={exit} type="button" className="doomsday-exit" onClick={onClose}>Exit (Esc)</button>
       {loading || failed ? (
         <section className="doom-assembly" data-doom-assembly={phase} aria-labelledby="doom-assembly-title">
           <div className="doom-assembly-mask" aria-hidden="true" />

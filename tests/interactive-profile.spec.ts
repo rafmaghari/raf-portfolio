@@ -12,7 +12,7 @@ test('inventory equips all portrait items and preserves portfolio and contact', 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto('/');
+  await page.goto('/#top');
   const shot = async (name: string) => { await page.waitForTimeout(450); await page.screenshot({path: info.outputPath(`${name}.png`)}); };
   const bag = page.getByRole('button', {name: 'Open inventory'});
   await expect(bag).toBeVisible();
@@ -73,7 +73,7 @@ test('inventory equips all portrait items and preserves portfolio and contact', 
 
 test('inventory has black accents and readable equipped states in light and dark', async ({page}, info) => {
   for (const theme of ['light','dark'] as const) {
-    await page.emulateMedia({colorScheme:theme, reducedMotion:'reduce'}); await page.goto('/'); await page.getByRole('button',{name:'Open inventory'}).click({ timeout: 5000 });
+    await page.emulateMedia({colorScheme:theme, reducedMotion:'reduce'}); await page.goto('/#top'); await page.getByRole('button',{name:'Open inventory'}).click({ timeout: 5000 });
     const dialog = page.getByRole('dialog',{name:'Inventory'}); const slot = dialog.getByRole('button',{name:'Cap',exact:true}); await slot.click(); await expect(slot).toHaveAttribute('aria-pressed','true');
     const ratio = await slot.evaluate(element => { const css=getComputedStyle(element); const lum=(s:string)=>{const c=s.match(/\d+/g)!.slice(0,3).map(Number).map(n=>{const v=n/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}; const a=lum(css.color),b=lum(css.backgroundColor); return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); });
     expect(ratio).toBeGreaterThanOrEqual(4.5); await page.screenshot({path:info.outputPath(`inventory-${theme}.png`)});

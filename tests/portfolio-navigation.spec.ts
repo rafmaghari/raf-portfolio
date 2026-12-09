@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.use({ video: 'on', trace: 'on' });
 
 test('Portfolio quick navigation scrolls to selected work without a dialog', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/#top');
   await page.getByRole('navigation', { name: 'Quick navigation' }).getByText('Portfolio').click();
   await expect(page.locator('[role="dialog"]')).toHaveCount(0);
   const label = page.locator('#portfolio').getByText('Selected work', { exact: true });

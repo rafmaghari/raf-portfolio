@@ -40,11 +40,8 @@ test('the full score keeps playing under the auto end card before a two-second f
 
 test('a held manual end card does not truncate or restart the score', async ({ page }) => {
   test.setTimeout(55_000);
-  await page.addInitScript(() => {
-    localStorage.setItem('doom-takeover-optout', '1');
-    localStorage.setItem('theme', 'doom');
-  });
-  await page.goto('/');
+  await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
+  await page.goto('/#top');
   await page.getByRole('button', { name: 'Replay Doomsday', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
   const audio = page.locator('[data-doom-audio]');

@@ -13,10 +13,7 @@ const dialog = (page: Page) => page.getByRole('dialog', { name: 'Doomsday cinema
 const takeover = (page: Page) => page.locator('.doom-takeover');
 
 async function savedDoom(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem('doom-takeover-optout', '1');
-    localStorage.setItem('theme', 'doom');
-  });
+  await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
 }
 
 test.use({ storageState: { cookies: [], origins: [] }, colorScheme: 'light', reducedMotion: 'no-preference' });
@@ -120,7 +117,7 @@ test('a saved Doom theme survives the cutoff but its Replay is hidden from first
 test('an open tab hides Replay and the pill shortcut at cutoff without changing saved Doom', async ({ page }) => {
   await savedDoom(page);
   await page.clock.install({ time: before });
-  await page.goto('/');
+  await page.goto('/#top');
   const shortcut = page.getByRole('button', { name: 'Start Doomsday', exact: true });
   await expect(replay(page)).toBeVisible();
   await expect(shortcut).toBeVisible();
@@ -137,7 +134,7 @@ test('an open tab hides Replay and the pill shortcut at cutoff without changing 
 
 test('an inventory already open at cutoff keeps the Doom row without starting the film', async ({ page }) => {
   await page.clock.install({ time: before });
-  await page.goto('/');
+  await page.goto('/#top');
   await expect(choice(page)).toBeHidden();
   await bag(page).click();
   await expect(inventory(page)).toBeVisible();
@@ -152,7 +149,7 @@ test('an inventory already open at cutoff keeps the Doom row without starting th
 test('Replay starts the takeover in the click task and opens a manual film after it', async ({ page }) => {
   await savedDoom(page);
   await setBrowserDate(page, before);
-  await page.goto('/');
+  await page.goto('/#top');
   await expect(replay(page)).toBeVisible();
   await page.evaluate(() => {
     document.addEventListener('click', event => {
@@ -180,7 +177,7 @@ test('crossing the cutoff during a replay takeover prevents the film handoff', a
   await savedDoom(page);
   await page.clock.install({ time: before });
   await page.clock.pauseAt(new Date(+cutoff - 1000));
-  await page.goto('/');
+  await page.goto('/#top');
   await replay(page).click();
   await expect(takeover(page)).toBeVisible();
   await page.clock.fastForward(4500);
@@ -195,7 +192,7 @@ test('crossing the cutoff during a replay takeover prevents the film handoff', a
 test('Escape skips a replay takeover and leaves focus on its trigger', async ({ page }) => {
   await savedDoom(page);
   await setBrowserDate(page, before);
-  await page.goto('/');
+  await page.goto('/#top');
   await replay(page).click();
   await expect(takeover(page)).toBeVisible();
   await page.keyboard.press('Escape');

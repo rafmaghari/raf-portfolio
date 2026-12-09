@@ -4,11 +4,10 @@ for (const savedOff of [false, true]) {
   test(`explicit Start ${savedOff ? 'honors saved Sound off' : 'plays sound on a fresh visit'}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(off => {
-      localStorage.setItem('doom-takeover-optout', '1');
       if (off) localStorage.setItem('doom-sound', 'off');
       else localStorage.removeItem('doom-sound');
     }, savedOff);
-    await page.goto('/');
+    await page.goto('/#top');
     const start = page.getByRole('button', { name: 'Start Doomsday', exact: true });
     if (testInfo.project.use.hasTouch) await start.tap();
     else await start.click();
@@ -24,7 +23,6 @@ for (const saved of [true, false]) {
   test(`${saved ? 'manual entry with saved sound' : 'Sound on'} keeps the tap while the first score is still loading`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(soundOn => {
-      localStorage.setItem('doom-takeover-optout', '1');
       localStorage.setItem('doom-sound', soundOn ? 'on' : 'off');
       let action: string | null = null;
       document.addEventListener('click', event => {
@@ -52,7 +50,7 @@ for (const saved of [true, false]) {
       await route.continue();
     });
     try {
-      await page.goto('/');
+      await page.goto('/#top');
       expect(scoreRequests).toEqual([]);
       const useTouch = testInfo.project.use.hasTouch;
       const entry = page.getByRole('button', { name: 'Start Doomsday', exact: true });
