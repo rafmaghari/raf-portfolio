@@ -22,11 +22,8 @@ async function hold(page: Page, url: string) {
 
 async function enter(page: Page, saved = false) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(sound => {
-    localStorage.setItem('doom-takeover-optout', '1');
-    localStorage.setItem('doom-sound', sound ? 'on' : 'off');
-  }, saved);
-  await page.goto('/');
+  await page.addInitScript(sound => localStorage.setItem('doom-sound', sound ? 'on' : 'off'), saved);
+  await page.goto('/#top');
   await activate(page, page.getByRole('button', { name: 'Start Doomsday' }));
 }
 

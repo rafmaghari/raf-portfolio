@@ -26,7 +26,7 @@ test('all 24 heroes keep the established reveal cue grid', async ({ page }, test
     });
     observer.observe(document, { childList: true, subtree: true });
   });
-  await page.goto('/');
+  await page.goto('/#top');
   await playInventoryFilm(page);
   const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
   const frames = await dialog.locator('[data-doom-role="trip"]').evaluateHandle(trip => {

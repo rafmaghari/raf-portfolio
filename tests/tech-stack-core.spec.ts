@@ -25,7 +25,7 @@ test('ten core tools lead to the complete toolkit with keyboard controls in both
   const timeline: { step: string; seconds: number }[] = [];
   const started = Date.now();
   const mark = (step: string) => timeline.push({ step, seconds: (Date.now() - started) / 1000 });
-  await page.goto('/');
+  await page.goto('/#top');
   const nav = page.locator('nav.sticky');
   await expect(nav).toBeVisible();
   if (await nav.getByRole('button', { name: 'Menu', exact: true }).isVisible()) {

@@ -7,13 +7,13 @@ test('the saved theme applies before client scripts hydrate', async ({ page }) =
   page.on('pageerror', error => errors.push(error));
   await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
   await page.route('**/_next/static/**.js', route => route.abort());
-  await page.goto('/');
+  await page.goto('/#top');
   await expect(page.locator('html')).toHaveClass('doom');
   expect(errors).toEqual([]);
 });
 
 test('Doom mode is opt-in, persisted and can be switched back to light or dark', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/#top');
   const root = page.locator('html');
   const themes = page.getByRole('group', { name: 'Site theme' });
   const light = themes.getByRole('button', { name: 'Light theme' });

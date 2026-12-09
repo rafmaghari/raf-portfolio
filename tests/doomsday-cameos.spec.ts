@@ -4,7 +4,7 @@ const shortcut = (page: Page) => page.getByRole('button', { name: 'Start Doomsda
 
 test('the mask in the theme pill starts a manual takeover and returns focus on Skip', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/#top');
   const pill = page.getByRole('group', { name: 'Site theme' });
   await expect(pill.getByRole('button')).toHaveCount(3);
   const box = await shortcut(page).boundingBox();
@@ -32,7 +32,7 @@ test('shortcut uses the reduced-motion still without requesting audio', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const requests: string[] = [];
   page.on('request', request => { if (request.url().includes('/doomsday/score.')) requests.push(request.url()); });
-  await page.goto('/');
+  await page.goto('/#top');
   await shortcut(page).click({ timeout: 3000 });
   await expect(page.getByRole('status').filter({ hasText: 'Showing the Doomsday still' })).toHaveCount(1);
   await expect(shortcut(page)).toBeFocused();
@@ -47,7 +47,7 @@ const spots = [
 test('Light and Dark keep their original content without requesting cameo art', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => { if (request.url().includes('/doomsday/cameos/')) requests.push(request.url()); });
-  await page.goto('/');
+  await page.goto('/#top');
   for (const [mode, label] of [['light', 'Light theme'], ['dark', 'Dark theme']]) {
     await page.getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveClass(mode);
@@ -61,7 +61,7 @@ test('Light and Dark keep their original content without requesting cameo art', 
 test('six non-interactive cameos are revealed in their local lanes, with static reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.setItem('theme', 'doom'));
-  await page.goto('/');
+  await page.goto('/#top');
   for (const [section, character] of spots) {
     const cameo = page.locator(`${section} [data-doom-cameo="${character}"]`);
     await expect(cameo).toBeVisible();

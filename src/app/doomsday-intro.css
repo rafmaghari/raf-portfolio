@@ -41,20 +41,15 @@ html.dark:not(.doom) .inventory-trigger { border-color: #a3a3a3; }
 .doom-takeover-actions {
   position: fixed; z-index: 70; top: 78px;
   left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-  /* Keep Skip and the control region anchored while the secondary action appears. */
-  display: flex; flex-direction: row-reverse; gap: 6px; pointer-events: none;
+  display: flex; justify-content: flex-end; pointer-events: none;
 }
 .doom-takeover-actions button { pointer-events: auto; }
-html:not([data-doom-intro="taking"]) .doom-takeover-actions .doom-optout { display: none; }
-:is([data-doom-intro="pending"], [data-doom-intro="taking"]) .doom-intro-skip,
-.doom-optout {
+:is([data-doom-intro="pending"], [data-doom-intro="taking"]) .doom-intro-skip {
   display: inline-grid; place-items: center; min-height: 44px; padding-inline: 10px;
   border-radius: 8px; border: 1px solid #747f77; background: #121a16; color: #f0fbf3;
   font-size: 13px; font-weight: 700; white-space: nowrap;
 }
-.doom-optout { font-weight: 600; }
-:is([data-doom-opted-out], [data-doom-retired]) .doom-optout { display: none; }
-:is(.doom-intro-skip, .doom-optout, .doom-sound):focus-visible { outline: 2px solid #45df8c; outline-offset: 2px; }
+:is(.doom-intro-skip, .doom-sound):focus-visible { outline: 2px solid #45df8c; outline-offset: 2px; }
 .doom-sound {
   position: fixed; z-index: 70; top: 78px; left: max(12px, env(safe-area-inset-left));
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
@@ -65,10 +60,7 @@ html:not([data-doom-intro="taking"]) .doom-takeover-actions .doom-optout { displ
 .doomsday-player .doom-sound { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
 @media (max-width: 430px) {
   :is([data-doom-intro="pending"], [data-doom-intro="taking"]) .doom-intro-skip,
-  .doom-optout, .doom-sound, .doomsday-exit { padding-inline: 8px; font-size: 12px; }
-}
-@media (max-width: 374px) {
-  .doom-optout { max-inline-size: min(112px, calc(100vw - 248px)); white-space: normal; line-height: 1.15; }
+  .doom-sound, .doomsday-exit { padding-inline: 8px; font-size: 12px; }
 }
 [data-doom-intro="taking"] { overflow: clip; }
 :is(.doom-takeover, .doom-page) { --crack-time: 600ms; }

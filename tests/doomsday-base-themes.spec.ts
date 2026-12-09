@@ -6,13 +6,8 @@ for (const [mode, label, background] of [
 ]) {
   test(`${label} cancels a live shatter and returns to the original portfolio`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.addInitScript(() => {
-      localStorage.removeItem('doom-takeover-optout');
-      localStorage.setItem('theme', 'doom');
-    });
     await page.goto('/');
     const root = page.locator('html');
-    await expect(root).toHaveClass('doom');
     await page.locator('.doom-takeover[data-shards-ready]').waitFor();
     await expect(page.locator('.theme-switch:visible')).toHaveCount(1);
     const theme = page.getByRole('group', { name: 'Site theme' }).getByRole('button', { name: label });
@@ -32,16 +27,15 @@ for (const [mode, label, background] of [
   });
 }
 
-test('the sun/moon pill works before hydration without arming the takeover again', async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('doom-takeover-optout'));
+test('the sun/moon pill works before hydration without cancelling the intro', async ({ page }) => {
   await page.route('**/_next/static/**.js', route => route.abort());
   await page.goto('/');
   const group = page.getByRole('group', { name: 'Site theme' });
   await expect(group.getByRole('button')).toHaveCount(3);
   await group.getByRole('button', { name: 'Dark theme' }).click();
   await expect(page.locator('html')).toHaveClass('dark');
-  await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'cancelled');
+  await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'pending');
   await expect(page.locator('.battlefield')).toBeHidden();
-  await expect(page.locator('.doom-intro-skip')).toBeHidden();
+  await expect(page.locator('.doom-intro-skip')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });

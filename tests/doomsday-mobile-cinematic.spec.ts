@@ -16,7 +16,7 @@ for (const [width, height] of phoneSizes) {
   test(`all cinematic figures fit their lanes at ${width}×${height}`, async ({ page }, info) => {
     test.skip(!info.project.name.endsWith('-mobile'), 'Use one phone project per browser engine.');
     await page.setViewportSize({ width, height });
-    await page.goto('/');
+    await page.goto('/#top');
     await playInventoryFilm(page);
     const dialog = page.getByRole('dialog', { name: 'Doomsday cinematic' });
     const observations = await dialog.locator('[data-doomsday-stage]').evaluateHandle(stage => {

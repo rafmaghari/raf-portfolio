@@ -15,7 +15,7 @@ test('roll returns home and DVD stays in bounds before returning home', async ({
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto('/');
+  await page.goto('/#top');
   const portrait = page.getByTestId('portrait');
   await page.getByRole('button', {name:'Open inventory'}).click();
   await expect(portrait).toBeVisible();
@@ -80,7 +80,7 @@ test('roll returns home and DVD stays in bounds before returning home', async ({
 
 test('reduced motion keeps DVD static and roll in place', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
+  await page.goto('/#top');
   const portrait = page.getByTestId('portrait');
   await page.getByRole('button', {name:'Open inventory'}).click();
   await expect(portrait).toBeVisible();

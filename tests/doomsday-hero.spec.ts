@@ -16,7 +16,7 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
   page.on('request', request => {
     if (decodeURIComponent(request.url()).includes('/profile/raf.webp')) portraitRequests.push(request.url());
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/#top', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   const section = page.locator(hero);
   await expect(section.getByRole('heading', { name: 'Raf Maghari.' })).toBeVisible();
@@ -49,7 +49,7 @@ test('Doom leads the hero without a portrait and the fixed nav stays clear', asy
 
 test('battlefield motion pauses off-screen and during playback', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/#top');
   const bag = page.getByRole('button', { name: 'Open inventory' });
   await bag.click();
   await page.getByRole('button', { name: 'Doom mode' }).click();
@@ -73,7 +73,7 @@ test('battlefield motion pauses off-screen and during playback', async ({ page }
 
 test('with reduced motion, inventory Replay opens the still without a film', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/#top');
   for (const layer of ['.doom-hero-mask', '.battlefield-haze', '.battlefield-ridges', '.battlefield-storm-light', '.battlefield-embers g']) {
     await expect(page.locator(layer).first()).toHaveCSS('animation-name', 'none');
   }

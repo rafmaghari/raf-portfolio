@@ -17,9 +17,8 @@ test('the original portrait is visible before 2 seconds, and Skip applies only t
   await expect(replay(page)).toBeVisible();
   await expect(cinematic(page)).toHaveCount(0);
   await page.reload();
-  await expect(replay(page)).toBeVisible();
+  await expect(portrait(page)).toBeVisible();
   await expect(skip(page)).toBeVisible();
-  await expect(portrait(page)).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('doom-takeover-optout'))).toBeNull();
 });
 
@@ -42,21 +41,20 @@ test('Skip works before the client bundle hydrates', async ({ page }) => {
   await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
 });
 
-test('scroll, pointer and keyboard interaction leave the opening page in place', async ({ page }) => {
+test('scroll, pointer and ordinary keys do not cancel the intro', async ({ page }) => {
   await page.clock.install({ time: seasonDate });
   for (const action of ['scroll', 'pointer', 'key']) {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(portrait(page)).toBeVisible();
-    if (action === 'scroll') await page.evaluate(() => scrollTo(0, 300));
+    if (action === 'scroll') {
+      await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    }
     if (action === 'pointer') await portrait(page).click();
     if (action === 'key') await page.keyboard.press('Tab');
-    await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'cancelled');
-    await expect(skip(page)).toBeHidden();
-    await expect(portrait(page)).toBeVisible();
-    await page.clock.fastForward(6500);
-    await expect(cinematic(page)).toHaveCount(0);
-    await expect(page.locator('[data-doom-audio]')).not.toHaveAttribute('src');
-    await page.evaluate(() => localStorage.clear());
+    await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'pending');
+    await page.clock.fastForward(2000);
+    await expect(page.locator('.doom-takeover-cracks')).toBeVisible();
   }
 });
 
@@ -127,8 +125,7 @@ test('idle visits load muted audio on demand and manual Replay honors saved soun
   expect(shifts.reduce((total, shift) => total + shift, 0)).toBeLessThanOrEqual(.01);
   assets.clear();
   await page.reload();
-  await expect(replay(page)).toBeVisible();
-  await expect(portrait(page)).toBeHidden();
+  await expect(portrait(page)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('doom-sound'))).toBe('on');
   await expect(page.locator('html')).toHaveAttribute('data-doom-intro', 'pending');
   expect(assets.size).toBe(0);
