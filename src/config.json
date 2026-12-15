@@ -254,6 +254,29 @@
       }
     ]
   },
+  "animation": {
+    "title": "Animation",
+    "films": [
+      {
+        "slug": "iloveyou",
+        "title": "One Love Letter Crashed 45 Million Computers",
+        "description": "A 3D short about the ILOVEYOU outbreak and the email that carried it.",
+        "seconds": 64
+      },
+      {
+        "slug": "wheres-the-broom",
+        "title": "Where’s the Broom?",
+        "description": "A missing broom turns a simple chore into a Scenario Daily comedy.",
+        "seconds": 32
+      },
+      {
+        "slug": "the-still-seam",
+        "title": "The Still Seam",
+        "description": "A healer tends a flower before the world turns red.",
+        "seconds": 18
+      }
+    ]
+  },
   "testimonials": {
     "title": "Recommendations",
     "items": [
