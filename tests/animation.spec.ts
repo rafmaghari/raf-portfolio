@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-const films = ["Where’s the Broom?", 'AktivityHub Promo', 'Doomsday Watch Order'];
+const films = ["Where’s the Broom?", 'The Still Seam'];
 
 test.use({ reducedMotion: 'reduce' });
 
-test('Animation navigation reveals three poster-first, playable shorts', async ({ page }) => {
+test('Animation navigation reveals two poster-first, playable shorts', async ({ page }) => {
   const mediaRequests: string[] = [];
   page.on('request', request => {
     if (request.url().includes('/animation/play/')) mediaRequests.push(request.url());
@@ -15,7 +15,7 @@ test('Animation navigation reveals three poster-first, playable shorts', async (
 
   const section = page.getByRole('region', { name: 'Animation', exact: true });
   const cards = section.getByRole('article');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(2);
   for (const title of films) {
     const card = section.getByRole('article', { name: title, exact: true });
     await expect(card.getByRole('heading', { name: title })).toBeVisible();
@@ -38,6 +38,11 @@ test('Animation navigation reveals three poster-first, playable shorts', async (
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => ({ muted: video.muted, playing: !video.paused && video.currentTime > 0 }))).toEqual({ muted: false, playing: true });
   expect(mediaRequests.length).toBeGreaterThan(0);
   expect(mediaRequests.every(url => url.endsWith('/wheres-the-broom'))).toBe(true);
+
+  const second = section.getByRole('article', { name: films[1], exact: true });
+  await second.getByRole('button', { name: `Play ${films[1]}` }).click();
+  await expect.poll(() => second.locator('video').evaluate((video: HTMLVideoElement) => !video.muted && video.currentTime > 0)).toBe(true);
+  await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
 
 test('Previews stay muted and stop when reduced motion is enabled', async ({ page }) => {
@@ -58,7 +63,7 @@ test('Previews stay muted and stop when reduced motion is enabled', async ({ pag
 });
 
 test('Animation MP4s support byte ranges for Safari', async ({ request }) => {
-  for (const slug of ['wheres-the-broom', 'aktivityhub', 'doomsday-watch-order']) {
+  for (const slug of ['wheres-the-broom', 'the-still-seam']) {
     const response = await request.get(`/animation/play/${slug}`, { headers: { Range: 'bytes=0-7' } });
     expect(response.status()).toBe(206);
     expect(response.headers()['content-range']).toMatch(/^bytes 0-7\/\d+$/);
