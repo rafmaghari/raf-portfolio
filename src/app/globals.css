@@ -111,11 +111,11 @@
 .family-piyang img { object-position: right bottom; }
 .family-sigi-boy { width: 43%; height: 38%; bottom: 0; right: -13%; }
 .profile-bottom-nav { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: #171717; color: #fff; box-shadow: 0 8px 30px #17171738; }
-.profile-bottom-nav a { border-radius: 999px; padding: 11px 17px; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.profile-bottom-nav a { border-radius: 999px; display: flex; align-items: center; min-height: 44px; padding-inline: clamp(6px, 3vw, 17px); white-space: nowrap; font-size: 13px; font-weight: 600; }
 .profile-bottom-nav-highlight { background: #f2eee3; color: #171717; }
 .dark .profile-bottom-nav { border: 1px solid #737373; }
 .profile-hero button:focus-visible, .profile-bottom-nav :focus-visible { outline: 3px solid #737373; outline-offset: 3px; }
-#portfolio { scroll-margin-top: 4rem; }
+#portfolio, #animation { scroll-margin-top: 4rem; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (max-width: 800px) {
   .profile-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 22px 6% calc(96px + env(safe-area-inset-bottom)); gap: 24px; }

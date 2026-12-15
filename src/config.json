@@ -254,6 +254,29 @@
       }
     ]
   },
+  "animation": {
+    "title": "Animation",
+    "films": [
+      {
+        "slug": "wheres-the-broom",
+        "title": "Where’s the Broom?",
+        "description": "A missing broom turns a simple chore into a Scenario Daily comedy.",
+        "seconds": 32
+      },
+      {
+        "slug": "aktivityhub",
+        "title": "AktivityHub Promo",
+        "description": "A quick tour of the app that brings the games to game night.",
+        "seconds": 30
+      },
+      {
+        "slug": "doomsday-watch-order",
+        "title": "Doomsday Watch Order",
+        "description": "A chibi guide to what to watch before Avengers: Doomsday.",
+        "seconds": 39
+      }
+    ]
+  },
   "testimonials": {
     "title": "Recommendations",
     "items": [
