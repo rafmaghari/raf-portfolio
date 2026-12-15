@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-const films = ["Where’s the Broom?", 'The Still Seam'];
+const films = ['One Love Letter Crashed 45 Million Computers', "Where’s the Broom?", 'The Still Seam'];
 
 test.use({ reducedMotion: 'reduce' });
 
-test('Animation navigation reveals two poster-first, playable shorts', async ({ page }) => {
+test('Animation navigation reveals the three selected shorts in order', async ({ page }) => {
   const mediaRequests: string[] = [];
   page.on('request', request => {
     if (request.url().includes('/animation/play/')) mediaRequests.push(request.url());
@@ -15,11 +15,12 @@ test('Animation navigation reveals two poster-first, playable shorts', async ({ 
 
   const section = page.getByRole('region', { name: 'Animation', exact: true });
   const cards = section.getByRole('article');
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.getByRole('heading', { level: 3 })).toHaveText(films);
   for (const title of films) {
     const card = section.getByRole('article', { name: title, exact: true });
     await expect(card.getByRole('heading', { name: title })).toBeVisible();
-    await expect(card.locator('time')).toHaveText(/^0:\d{2}$/);
+    await expect(card.locator('time')).toHaveText(/^\d+:\d{2}$/);
     await expect(card.locator('video')).toHaveAttribute('preload', 'none');
     await expect(card.locator('video')).not.toHaveAttribute('src');
     await card.getByRole('button', { name: `Play ${title}` }).scrollIntoViewIfNeeded();
@@ -37,7 +38,7 @@ test('Animation navigation reveals two poster-first, playable shorts', async ({ 
   await expect(player).toBeFocused();
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => ({ muted: video.muted, playing: !video.paused && video.currentTime > 0 }))).toEqual({ muted: false, playing: true });
   expect(mediaRequests.length).toBeGreaterThan(0);
-  expect(mediaRequests.every(url => url.endsWith('/wheres-the-broom'))).toBe(true);
+  expect(mediaRequests.every(url => url.endsWith('/iloveyou'))).toBe(true);
 
   const second = section.getByRole('article', { name: films[1], exact: true });
   await second.getByRole('button', { name: `Play ${films[1]}` }).click();
@@ -63,7 +64,7 @@ test('Previews stay muted and stop when reduced motion is enabled', async ({ pag
 });
 
 test('Animation MP4s support byte ranges for Safari', async ({ request }) => {
-  for (const slug of ['wheres-the-broom', 'the-still-seam']) {
+  for (const slug of ['iloveyou', 'wheres-the-broom', 'the-still-seam']) {
     const response = await request.get(`/animation/play/${slug}`, { headers: { Range: 'bytes=0-7' } });
     expect(response.status()).toBe(206);
     expect(response.headers()['content-range']).toMatch(/^bytes 0-7\/\d+$/);
@@ -77,8 +78,8 @@ test('Animation MP4s support byte ranges for Safari', async ({ request }) => {
 test('A failed animation load keeps the card available for retry', async ({ page }) => {
   await page.route('**/animation/play/wheres-the-broom', route => route.abort());
   await page.goto('/#animation');
-  const card = page.getByRole('article', { name: films[0] });
-  await card.getByRole('button', { name: `Play ${films[0]}` }).click();
+  const card = page.getByRole('article', { name: films[1] });
+  await card.getByRole('button', { name: `Play ${films[1]}` }).click();
   await expect(card.getByRole('status')).toHaveText('Video unavailable. Try playing again.');
-  await expect(card.getByRole('button', { name: `Play ${films[0]}` })).toBeFocused();
+  await expect(card.getByRole('button', { name: `Play ${films[1]}` })).toBeFocused();
 });
