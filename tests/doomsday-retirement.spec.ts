@@ -34,7 +34,7 @@ test('at the exact cutoff a fresh tab stays on the normal portfolio without requ
     if (/\/doomsday\/(score\.|ccc\/)/.test(new URL(request.url()).pathname)) lazyRequests.push(request.url());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(portrait(page)).toBeVisible();
+  await expect(page.getByRole('img', { name: /newborn Jesus/ })).toBeVisible();
   await expect(choice(page)).toBeHidden();
   await expect(bag(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Skip Doomsday' })).toBeHidden();

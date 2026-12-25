@@ -43,6 +43,10 @@ const Footer = () => {
   return (
     <footer className="border-t border-zinc-200/80 dark:border-zinc-800/80 bg-[#fafaf9] dark:bg-zinc-950">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="christmas-footer">
+          <p className="heading-secondary">Christ is born.</p>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">Merry Christmas from our family to yours.</p>
+        </div>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <p className="text-sm text-zinc-500 dark:text-zinc-400 order-2 sm:order-1">
             © {currentYear} Rafael Maghari. All rights reserved.
